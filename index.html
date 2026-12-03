@@ -1,0 +1,2308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Rohan Transport — RCM Invoice & Party Ledger App</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['Roboto Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Base Screen Styling */
+    body {
+      background-color: #0f172a;
+      color: #f8fafc;
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #1e293b; }
+    ::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+    .touch-target { min-height: 40px; }
+
+    /* Sync Pill Pulse Animation */
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .spin-icon { display: inline-block; animation: spinSlow 1.1s linear infinite; }
+
+    /* =====================================================================
+       A4 PRINT DOCUMENT STYLING (BURNT-ORANGE #B84308 & DEEP NAVY #1F3864)
+       ===================================================================== */
+    .a4-page {
+      width: 210mm;
+      max-width: 100%;
+      margin: 0 auto 22px auto;
+      padding: 12mm 11mm;
+      background: #ffffff;
+      color: #1e293b;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      border-radius: 4px;
+      box-sizing: border-box;
+      font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+      font-size: 11px;
+      line-height: 1.38;
+    }
+
+    .doc-mantra {
+      text-align: center;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #B84308;
+      letter-spacing: 1px;
+      margin-bottom: 2px;
+    }
+    .doc-firm {
+      text-align: center;
+      font-size: 20px;
+      font-weight: 800;
+      color: #1F3864;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      line-height: 1.15;
+    }
+    .doc-tag {
+      text-align: center;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #B84308;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+    .doc-addr {
+      text-align: center;
+      font-size: 9.5px;
+      color: #475569;
+      margin-top: 2px;
+    }
+    .doc-band {
+      background: #B84308;
+      color: #ffffff;
+      text-align: center;
+      font-weight: 800;
+      font-size: 12px;
+      letter-spacing: 0.6px;
+      padding: 5px 8px;
+      border-radius: 3px;
+      margin: 8px 0 10px 0;
+      text-transform: uppercase;
+    }
+    .doc-split {
+      width: 100%;
+      border-collapse: collapse;
+      border: 1.5px solid #C86A35;
+      background: #FFFDFB;
+      margin-bottom: 10px;
+    }
+    .doc-split > tbody > tr > td {
+      width: 50%;
+      vertical-align: top;
+      padding: 7px 9px;
+    }
+    .doc-split > tbody > tr > td:first-child {
+      border-right: 1px solid #C86A35;
+    }
+    .doc-box-title {
+      font-size: 10px;
+      font-weight: 800;
+      color: #B84308;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      border-bottom: 1px solid #F3C6A5;
+      padding-bottom: 3px;
+      margin-bottom: 5px;
+    }
+    .doc-kv {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 10.2px;
+    }
+    .doc-kv td {
+      padding: 1.5px 0;
+      vertical-align: top;
+    }
+    .doc-kv td.k {
+      color: #64748b;
+      width: 42%;
+    }
+    .doc-kv td.v {
+      color: #0f172a;
+      font-weight: 700;
+      text-align: right;
+    }
+    .doc-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 10px;
+      font-size: 10.2px;
+    }
+    .doc-tbl th {
+      background: #B84308;
+      color: #ffffff;
+      font-weight: 700;
+      padding: 5px 6px;
+      border: 1px solid #9A3412;
+      text-align: left;
+      font-size: 9.5px;
+      text-transform: uppercase;
+    }
+    .doc-tbl td {
+      padding: 5px 6px;
+      border: 1px solid #cbd5e1;
+      vertical-align: top;
+      color: #1e293b;
+    }
+    .doc-tbl tbody tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+    .doc-rcm {
+      border: 1px dashed #C86A35;
+      background: #FDF6EC;
+      color: #7C3A0B;
+      padding: 6px 9px;
+      border-radius: 3px;
+      font-size: 9.8px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      line-height: 1.35;
+    }
+    .doc-grand-row {
+      background: #FCEFC7;
+      color: #7C2D12;
+      font-weight: 800;
+      font-size: 11.5px;
+    }
+    /* STRICT NORMAL-FLOW FOOTER — NEVER OVERLAPS ON iOS SAFARI */
+    .pfoot {
+      position: static !important;
+      margin-top: 14px;
+      border-top: 1px solid #d7dbe2;
+      padding-top: 5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 9px;
+      color: #64748b;
+    }
+
+    /* =====================================================================
+       STRICT @MEDIA PRINT RULES (ZERO OVERLAP, ZERO BLANK PAGES)
+       ===================================================================== */
+    #printSheet { display: none; }
+
+    @media print {
+      html, body {
+        display: block !important;
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      #app,
+      #previewModal,
+      #confirmModal,
+      #toastContainer {
+        display: none !important;
+      }
+
+      #printSheet {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+      }
+
+      .a4-page {
+        display: block !important;
+        width: 100% !important;
+        max-width: none !important;
+        height: auto !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+        overflow: visible !important;
+        page-break-after: always !important;
+        break-after: page !important;
+      }
+
+      .a4-page:last-child {
+        page-break-after: auto !important;
+        break-after: auto !important;
+      }
+
+      @page {
+        size: A4 portrait;
+        margin: 10mm;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col">
+
+  <!-- ===================== MAIN APPLICATION UI ===================== -->
+  <div id="app" class="flex-grow flex flex-col min-h-screen pb-20 md:pb-8">
+
+    <!-- STICKY HEADER WITH SAFE-AREA TOP PADDING & LIVE CLOUD SYNC PILL -->
+    <header class="bg-slate-800/95 backdrop-blur border-b border-slate-700/80 sticky top-0 z-30" style="padding-top: max(12px, env(safe-area-inset-top));">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 pb-3 flex items-center justify-between gap-2">
+        <!-- Brand -->
+        <div class="flex items-center gap-2.5 min-w-0 cursor-pointer" onclick="switchTab('invoice')">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-orange-600 to-amber-500 flex items-center justify-center text-white shadow-lg shrink-0">
+            <i class="fa-solid fa-truck-fast text-base"></i>
+          </div>
+          <div class="truncate">
+            <h1 id="headerFirmName" class="text-sm sm:text-base font-extrabold tracking-tight text-white leading-tight truncate">ROHAN TRANSPORT</h1>
+            <p class="text-[10px] sm:text-[11px] text-amber-400 font-medium truncate">RCM Invoice · Excel · Cloud Sync</p>
+          </div>
+        </div>
+
+        <!-- Desktop Nav -->
+        <nav class="hidden lg:flex items-center gap-1 bg-slate-900/70 p-1 rounded-xl border border-slate-700/60">
+          <button onclick="switchTab('invoice')" id="tab-btn-invoice" class="nav-tab px-3.5 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-orange-600 text-white shadow">📝 Invoice</button>
+          <button onclick="switchTab('payments')" id="tab-btn-payments" class="nav-tab px-3.5 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-400 hover:text-white hover:bg-slate-800">💰 Payment</button>
+          <button onclick="switchTab('history')" id="tab-btn-history" class="nav-tab px-3.5 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-400 hover:text-white hover:bg-slate-800">📋 History</button>
+          <button onclick="switchTab('ledger')" id="tab-btn-ledger" class="nav-tab px-3.5 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-400 hover:text-white hover:bg-slate-800">📒 Ledger</button>
+          <button onclick="switchTab('settings')" id="tab-btn-settings" class="nav-tab px-3.5 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-400 hover:text-white hover:bg-slate-800">⚙️ Details</button>
+        </nav>
+
+        <!-- Live Cloud Sync Status Pill -->
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="syncStatusPill" onclick="manualFullSync()" title="Tap to Sync (Pull + Merge + Push)" class="px-2.5 py-1.5 rounded-full text-[11px] font-bold border transition flex items-center gap-1.5 touch-target bg-slate-900/80 border-slate-600 text-slate-300 hover:bg-slate-700">
+            <span id="syncPillIcon">☁️</span>
+            <span id="syncPillText">Local Only</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="max-w-7xl mx-auto px-3 sm:px-6 pt-4 flex-grow w-full">
+
+      <!-- ==================== TAB 1: NEW / EDIT INVOICE ==================== -->
+      <section id="tab-invoice" class="tab-content space-y-5">
+        <div class="bg-slate-800/80 border border-slate-700/70 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 id="formHeading" class="text-lg font-extrabold text-white flex items-center gap-2">
+              <span>New Tax Invoice</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-500/15 text-orange-400 border border-orange-500/30">GTA RCM 5%</span>
+              <span id="editingTag" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">Editing</span>
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">Multi-SAC billing, smart Excel trip paste, & strict Page 1 / Annexure A print.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="loadDemoInvoice()" class="text-xs bg-slate-700/80 hover:bg-slate-700 text-slate-200 px-3 py-2 rounded-xl border border-slate-600 transition">🧪 Load Demo</button>
+            <button type="button" onclick="resetInvoiceForm()" class="text-xs bg-slate-700/80 hover:bg-slate-700 text-slate-200 px-3 py-2 rounded-xl border border-slate-600 transition">🔄 Clear Form</button>
+          </div>
+        </div>
+
+        <form id="invoiceForm" onsubmit="handleSaveInvoice(event)" class="space-y-5">
+          <input type="hidden" id="inv_id" value="">
+
+          <!-- Reference & Billed To -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Left: Invoice & DO Reference -->
+            <div class="bg-slate-800/70 border border-slate-700/70 rounded-2xl p-4 space-y-3">
+              <h3 class="text-xs font-bold text-orange-400 uppercase tracking-wider">Invoice & DO Reference</h3>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[11px] text-slate-400 mb-1">Invoice No *</label>
+                  <input id="inv_no" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-white focus:border-orange-500 focus:outline-none">
+                </div>
+                <div>
+                  <label class="block text-[11px] text-slate-400 mb-1">Invoice Date *</label>
+                  <input id="inv_date" type="date" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:border-orange-500 focus:outline-none">
+                </div>
+                <div>
+                  <label class="block text-[11px] text-slate-400 mb-1">D.O. No</label>
+                  <input id="inv_dono" placeholder="e.g. 1140020197" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-white focus:border-orange-500 focus:outline-none">
+                </div>
+                <div>
+                  <label class="block text-[11px] text-slate-400 mb-1">DO Allotted Qty (MT)</label>
+                  <input id="inv_doqty" type="text" inputmode="decimal" oninput="recalcAll()" placeholder="e.g. 4166.00" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-white focus:border-orange-500 focus:outline-none">
+                </div>
+                <div class="col-span-2">
+                  <label class="block text-[11px] text-slate-400 mb-1">Transporter PAN</label>
+                  <input id="inv_pan" placeholder="CNLPT1141D" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono uppercase text-white focus:border-orange-500 focus:outline-none">
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Billed To Details -->
+            <div class="bg-slate-800/70 border border-slate-700/70 rounded-2xl p-4 space-y-3">
+              <h3 class="text-xs font-bold text-orange-400 uppercase tracking-wider">Billed To Details (Consignee)</h3>
+              <div class="grid grid-cols-2 gap-3">
+                <div class="col-span-2">
+                  <label class="block text-[11px] text-slate-400 mb-1">Party Name *</label>
+                  <input id="inv_party" list="partyDatalist" onchange="autoFillParty(this.value)" required placeholder="e.g. Avaneesh Innovatives" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-semibold text-white focus:border-orange-500 focus:outline-none">
+                  <datalist id="partyDatalist"></datalist>
+                </div>
+                <div class="col-span-2">
+                  <label class="block text-[11px] text-slate-400 mb-1">Party Address</label>
+                  <input id="inv_paddr" placeholder="Nagpur / Industrial Area, MH" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:border-orange-500 focus:outline-none">
+                </div>
+                <div>
+                  <label class="block text-[11px] text-slate-400 mb-1">Party GSTIN</label>
+                  <input id="inv_pgstin" placeholder="27AAAAA0000A1Z5" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono uppercase text-white focus:border-orange-500 focus:outline-none">
+                </div>
+                <div>
+                  <label class="block text-[11px] text-slate-400 mb-1">Party Contact / Email</label>
+                  <input id="inv_pcontact" placeholder="Mob / Email" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:border-orange-500 focus:outline-none">
+                </div>
+                <div>
+                  <label class="block text-[11px] text-slate-400 mb-1">Route</label>
+                  <input id="inv_route" placeholder="Yekona Mine → Dalmiya (Wani)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:border-orange-500 focus:outline-none">
+                </div>
+                <div>
+                  <label class="block text-[11px] text-slate-400 mb-1">Commodity</label>
+                  <input id="inv_commodity" value="Coal (Loose)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:border-orange-500 focus:outline-none">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Smart Excel / CSV Trip Importer + Trips Table -->
+          <div class="bg-slate-800/70 border border-slate-700/70 rounded-2xl p-4 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h3 class="text-xs font-bold text-orange-400 uppercase tracking-wider">📥 Trip Details (Annexure A) — Smart Excel Paste</h3>
+                <p class="text-[11px] text-slate-400">Supports 7-col (SR, Date, Truck, Mine, Net, Rate, Amt), 5-col, 4-col, & 3-col Excel/Sheets copy-paste.</p>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <label class="text-xs bg-slate-700 hover:bg-slate-600 text-slate-200 px-3 py-1.5 rounded-lg cursor-pointer transition">
+                  📁 CSV Upload
+                  <input type="file" accept=".csv,.txt" class="hidden" onchange="handleCSVUpload(this)">
+                </label>
+                <button type="button" onclick="addTripRow()" class="text-xs bg-slate-700 hover:bg-slate-600 text-slate-200 px-3 py-1.5 rounded-lg transition">+ Manual Row</button>
+                <button type="button" onclick="clearTrips()" class="text-xs bg-red-950/70 hover:bg-red-900/70 text-red-300 px-3 py-1.5 rounded-lg border border-red-800/40 transition">Clear All</button>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2">
+              <textarea id="excelPaste" rows="2" onpaste="handlePasteAuto(event)" placeholder="Excel ya Google Sheets se rows copy karke yahan paste karein..." class="flex-1 bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs font-mono text-slate-200 focus:border-amber-500 focus:outline-none"></textarea>
+              <button type="button" onclick="parseExcelInput()" class="bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs px-4 py-2 rounded-xl shrink-0">📋 Fill From Paste</button>
+            </div>
+
+            <!-- Trips Table -->
+            <div class="overflow-x-auto rounded-xl border border-slate-700/70 max-h-72 overflow-y-auto">
+              <table class="w-full text-left border-collapse text-xs min-w-[680px]">
+                <thead class="bg-slate-900 text-slate-300 sticky top-0 border-b border-slate-700">
+                  <tr>
+                    <th class="p-2 w-8 text-center">#</th>
+                    <th class="p-2 w-28">Date</th>
+                    <th class="p-2 w-24">Challan</th>
+                    <th class="p-2">Truck No</th>
+                    <th class="p-2 w-24 text-right">Mine Wt</th>
+                    <th class="p-2 w-24 text-right">Net Wt</th>
+                    <th class="p-2 w-20 text-right">Shortage</th>
+                    <th class="p-2 w-24 text-right">Freight (₹)</th>
+                    <th class="p-2 w-8"></th>
+                  </tr>
+                </thead>
+                <tbody id="tripsBody" class="divide-y divide-slate-800"></tbody>
+              </table>
+            </div>
+
+            <!-- Trips Summary Strip -->
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 bg-slate-900/90 border border-slate-700/80 rounded-xl p-2.5 text-center">
+              <div><div class="text-[10px] text-slate-400">TRIPS</div><div id="sumTrips" class="text-xs sm:text-sm font-bold font-mono text-white">0</div></div>
+              <div><div class="text-[10px] text-slate-400">MINE WT</div><div id="sumMine" class="text-xs sm:text-sm font-bold font-mono text-cyan-400">0.000 MT</div></div>
+              <div><div class="text-[10px] text-slate-400">NET WT</div><div id="sumNet" class="text-xs sm:text-sm font-bold font-mono text-emerald-400">0.000 MT</div></div>
+              <div><div class="text-[10px] text-slate-400">SHORTAGE</div><div id="sumShort" class="text-xs sm:text-sm font-bold font-mono text-amber-400">0 Kg</div></div>
+              <div class="col-span-2 sm:col-span-1"><div class="text-[10px] text-slate-400">FREIGHT EST.</div><div id="sumFreight" class="text-xs sm:text-sm font-bold font-mono text-orange-400">₹0.00</div></div>
+            </div>
+          </div>
+
+          <!-- Multi-Service / Multi-SAC Table -->
+          <div class="bg-slate-800/70 border border-slate-700/70 rounded-2xl p-4 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h3 class="text-xs font-bold text-orange-400 uppercase tracking-wider">Multi-SAC Services Billing</h3>
+                <p class="text-[11px] text-slate-400">Add 1, 2, 3+ services in one Tax Invoice. Billed Qty is always directly editable.</p>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" onclick="addServicePreset('9965')" class="text-[11px] bg-slate-700 hover:bg-slate-600 text-slate-200 px-2.5 py-1.5 rounded-lg">+ 9965 Road Transport</button>
+                <button type="button" onclick="addServicePreset('9987')" class="text-[11px] bg-slate-700 hover:bg-slate-600 text-slate-200 px-2.5 py-1.5 rounded-lg">+ 9987 Loading & Yard</button>
+                <button type="button" onclick="addServicePreset('9967')" class="text-[11px] bg-slate-700 hover:bg-slate-600 text-slate-200 px-2.5 py-1.5 rounded-lg">+ 9967 Shifting</button>
+              </div>
+            </div>
+
+            <datalist id="sacList">
+              <option value="9965">GTA Road Transport Services</option>
+              <option value="9987">Coal Loading & Yard Handling</option>
+              <option value="9967">Supporting Transport / Shifting</option>
+            </datalist>
+
+            <div id="servicesWrap" class="space-y-3"></div>
+
+            <!-- Totals & Round Off -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+              <div class="bg-orange-950/25 border border-orange-700/40 rounded-xl p-3 text-xs space-y-2">
+                <label class="flex items-center gap-2 cursor-pointer text-slate-200 font-medium">
+                  <input type="checkbox" id="inv_round" onchange="recalcAll()" class="w-4 h-4 accent-orange-500 rounded">
+                  <span>Auto round off Grand Total to nearest ₹1</span>
+                </label>
+                <div class="text-[11px] text-amber-300/90 leading-relaxed">
+                  * Tax Payable on Reverse Charge Mechanism (RCM): YES — Consignee to discharge GST @ 5%.
+                </div>
+              </div>
+              <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-3 text-xs space-y-1.5">
+                <div class="flex justify-between text-slate-300"><span>Sub Total</span><span id="totSub" class="font-mono font-bold">₹0.00</span></div>
+                <div class="flex justify-between text-slate-400"><span>Round Off</span><span id="totRo" class="font-mono">₹0.00</span></div>
+                <div class="flex justify-between items-center pt-1.5 border-t border-slate-700 text-base font-extrabold text-amber-400">
+                  <span>GRAND TOTAL</span><span id="totGrand" class="font-mono">₹0.00</span>
+                </div>
+                <div id="totWords" class="text-[10px] text-slate-400 italic text-right">INR Zero Only</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex flex-wrap justify-end gap-2.5">
+            <button type="button" onclick="previewCurrentInvoice()" class="bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 font-bold text-xs px-4 py-3 rounded-xl transition">👁 Preview Bill</button>
+            <button type="button" onclick="shareCurrentInvoiceWA()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-4 py-3 rounded-xl transition"><i class="fa-brands fa-whatsapp mr-1"></i> WhatsApp</button>
+            <button type="submit" class="bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white font-extrabold text-xs px-6 py-3 rounded-xl shadow-lg transition">💾 Save Invoice</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- ==================== TAB 2: PAYMENTS ==================== -->
+      <section id="tab-payments" class="tab-content hidden space-y-5">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <div class="bg-slate-800/70 border border-slate-700/70 rounded-2xl p-4 space-y-3">
+            <h2 class="text-sm font-extrabold text-emerald-400 uppercase tracking-wider">➕ Record Party Payment</h2>
+            <form id="paymentForm" onsubmit="handleSavePayment(event)" class="space-y-3 text-xs">
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Party Name *</label>
+                <input id="p_party" list="partyDatalist" required placeholder="Select or type party" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white font-semibold focus:border-emerald-500 focus:outline-none">
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-[11px] text-slate-400 mb-1">Amount (₹) *</label>
+                  <input id="p_amt" type="number" step="0.01" min="0.01" required placeholder="100000" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 font-mono text-white focus:border-emerald-500 focus:outline-none">
+                </div>
+                <div>
+                  <label class="block text-[11px] text-slate-400 mb-1">Date *</label>
+                  <input id="p_date" type="date" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white focus:border-emerald-500 focus:outline-none">
+                </div>
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Mode</label>
+                <select id="p_mode" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white focus:border-emerald-500 focus:outline-none">
+                  <option>Bank Transfer (NEFT/RTGS)</option>
+                  <option>UPI</option>
+                  <option>Cash</option>
+                  <option>Cheque</option>
+                  <option>TDS / Adjustment</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Ref / UTR / Cheque No</label>
+                <input id="p_ref" placeholder="Optional" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white focus:border-emerald-500 focus:outline-none">
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Note</label>
+                <input id="p_note" placeholder="Optional" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white focus:border-emerald-500 focus:outline-none">
+              </div>
+              <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 rounded-xl transition">💵 Save Payment</button>
+            </form>
+          </div>
+
+          <div class="lg:col-span-2 bg-slate-800/70 border border-slate-700/70 rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-extrabold text-white">Payment History</h2>
+              <span id="payTotalBadge" class="text-xs font-mono font-bold text-emerald-400"></span>
+            </div>
+            <div class="overflow-x-auto rounded-xl border border-slate-700/70">
+              <table class="w-full text-left text-xs min-w-[540px]">
+                <thead class="bg-slate-900 text-slate-300 border-b border-slate-700">
+                  <tr><th class="p-2.5">Date</th><th class="p-2.5">Party</th><th class="p-2.5">Mode</th><th class="p-2.5">Ref</th><th class="p-2.5 text-right">Amount</th><th class="p-2.5 text-center">Del</th></tr>
+                </thead>
+                <tbody id="payListBody" class="divide-y divide-slate-800"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: HISTORY ==================== -->
+      <section id="tab-history" class="tab-content hidden space-y-4">
+        <div class="bg-slate-800/80 border border-slate-700/70 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-extrabold text-white">📋 Invoice History</h2>
+            <p id="histCount" class="text-xs text-slate-400">0 invoices</p>
+          </div>
+          <input id="histSearch" oninput="renderHistory()" placeholder="Search invoice no, party, DO..." class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:border-orange-500 focus:outline-none w-full sm:w-64">
+        </div>
+        <div class="bg-slate-800/70 border border-slate-700/70 rounded-2xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs min-w-[680px]">
+              <thead class="bg-slate-900 text-slate-300 border-b border-slate-700">
+                <tr>
+                  <th class="p-3">Inv No</th><th class="p-3">Date</th><th class="p-3">Party</th><th class="p-3">DO No</th>
+                  <th class="p-3 text-right">Trips</th><th class="p-3 text-right">Net MT</th><th class="p-3 text-right">Grand Total</th><th class="p-3 text-center">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="histBody" class="divide-y divide-slate-800"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: PARTY LEDGER ==================== -->
+      <section id="tab-ledger" class="tab-content hidden space-y-4">
+        <div class="bg-slate-800/80 border border-slate-700/70 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-extrabold text-white">📒 Party Ledger</h2>
+            <p class="text-xs text-slate-400">Running Dr/Cr balance with instant PDF print & WhatsApp summary.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="ledgerParty" onchange="renderLedger()" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-semibold text-white focus:border-amber-500 focus:outline-none"></select>
+            <button onclick="previewLedgerPrint()" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold px-3 py-2 rounded-xl">🖨 Print / PDF Ledger</button>
+            <button onclick="shareLedgerWA()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-2 rounded-xl"><i class="fa-brands fa-whatsapp mr-1"></i> WhatsApp</button>
+            <button onclick="switchTab('payments')" class="bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold px-3 py-2 rounded-xl">+ Payment</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <div class="bg-slate-800/70 border border-slate-700/70 rounded-2xl p-3.5"><div class="text-[11px] text-slate-400">Invoices</div><div id="ld_cnt" class="text-lg font-bold text-white mt-0.5">0</div></div>
+          <div class="bg-slate-800/70 border border-slate-700/70 rounded-2xl p-3.5"><div class="text-[11px] text-slate-400">Total Billed</div><div id="ld_bil" class="text-lg font-bold font-mono text-orange-400 mt-0.5">₹0.00</div></div>
+          <div class="bg-slate-800/70 border border-slate-700/70 rounded-2xl p-3.5"><div class="text-[11px] text-slate-400">Received</div><div id="ld_rec" class="text-lg font-bold font-mono text-emerald-400 mt-0.5">₹0.00</div></div>
+          <div class="bg-amber-950/30 border border-amber-600/40 rounded-2xl p-3.5"><div class="text-[11px] text-amber-300">Net Outstanding</div><div id="ld_bal" class="text-lg font-extrabold font-mono text-amber-400 mt-0.5">₹0.00</div></div>
+        </div>
+
+        <div class="bg-slate-800/70 border border-slate-700/70 rounded-2xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs min-w-[600px]">
+              <thead class="bg-slate-900 text-slate-300 border-b border-slate-700">
+                <tr><th class="p-3">Date</th><th class="p-3">Particulars</th><th class="p-3">Type</th><th class="p-3 text-right">Billed (Dr)</th><th class="p-3 text-right">Received (Cr)</th><th class="p-3 text-right">Balance</th></tr>
+              </thead>
+              <tbody id="ledgerBody" class="divide-y divide-slate-800"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 5: SETTINGS & CLOUD SYNC ==================== -->
+      <section id="tab-settings" class="tab-content hidden space-y-5">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+
+          <!-- Left Column: Business & Bank Details -->
+          <div class="space-y-5">
+            <div class="bg-slate-800/70 border border-slate-700/70 rounded-2xl p-4 space-y-3 text-xs">
+              <h2 class="text-sm font-extrabold text-orange-400 uppercase tracking-wider">🏢 Business Details</h2>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div><label class="block text-[11px] text-slate-400 mb-1">Business Name</label><input id="s_name" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white font-bold"></div>
+                <div><label class="block text-[11px] text-slate-400 mb-1">Tagline</label><input id="s_tag" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white"></div>
+                <div class="sm:col-span-2"><label class="block text-[11px] text-slate-400 mb-1">Address</label><input id="s_addr" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white"></div>
+                <div><label class="block text-[11px] text-slate-400 mb-1">Mobile</label><input id="s_mob" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 font-mono text-white"></div>
+                <div><label class="block text-[11px] text-slate-400 mb-1">Default PAN</label><input id="s_pan" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 font-mono uppercase text-white"></div>
+              </div>
+              <button onclick="saveBusinessDetails()" class="bg-orange-600 hover:bg-orange-500 text-white font-bold px-4 py-2 rounded-xl transition">💾 Save Business Details</button>
+            </div>
+
+            <div class="bg-slate-800/70 border border-slate-700/70 rounded-2xl p-4 space-y-3 text-xs">
+              <h2 class="text-sm font-extrabold text-orange-400 uppercase tracking-wider">🏦 Bank Details</h2>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div><label class="block text-[11px] text-slate-400 mb-1">A/C Holder</label><input id="b_holder" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white"></div>
+                <div><label class="block text-[11px] text-slate-400 mb-1">Bank Name</label><input id="b_bank" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white"></div>
+                <div><label class="block text-[11px] text-slate-400 mb-1">Account No</label><input id="b_acc" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 font-mono text-white"></div>
+                <div><label class="block text-[11px] text-slate-400 mb-1">IFSC & Branch</label><input id="b_ifsc" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 font-mono text-white"></div>
+              </div>
+              <button onclick="saveBankDetails()" class="bg-orange-600 hover:bg-orange-500 text-white font-bold px-4 py-2 rounded-xl transition">💾 Save Bank Details</button>
+            </div>
+          </div>
+
+          <!-- Right Column: Google Sheets Auto-Sync & Backup -->
+          <div class="space-y-5">
+            <div class="bg-slate-800/70 border border-cyan-700/50 rounded-2xl p-4 space-y-3 text-xs">
+              <div class="flex items-center justify-between">
+                <h2 class="text-sm font-extrabold text-cyan-400 uppercase tracking-wider">☁️ Google Sheets Cloud Sync</h2>
+                <span id="lastSyncedLabel" class="text-[10px] font-mono text-slate-400">Not synced yet</span>
+              </div>
+
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Google Apps Script Web App URL</label>
+                <div class="flex gap-2">
+                  <input id="cloud_url" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 font-mono text-cyan-300 focus:border-cyan-500 focus:outline-none">
+                  <button onclick="saveCloudUrl()" class="bg-cyan-600 hover:bg-cyan-500 text-white font-bold px-3.5 rounded-xl shrink-0">Save</button>
+                </div>
+              </div>
+
+              <!-- Auto-Pull & Auto-Push Toggles -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <label class="flex items-center justify-between bg-slate-900/80 border border-slate-700/80 rounded-xl p-2.5 cursor-pointer">
+                  <span class="text-slate-200 font-medium">Auto-Pull on Open & Resume</span>
+                  <input id="tog_autopull" type="checkbox" onchange="saveSyncToggles()" class="w-4 h-4 accent-cyan-500 rounded">
+                </label>
+                <label class="flex items-center justify-between bg-slate-900/80 border border-slate-700/80 rounded-xl p-2.5 cursor-pointer">
+                  <span class="text-slate-200 font-medium">Auto-Push on Save</span>
+                  <input id="tog_autopush" type="checkbox" onchange="saveSyncToggles()" class="w-4 h-4 accent-cyan-500 rounded">
+                </label>
+              </div>
+
+              <!-- Sync Buttons -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <button onclick="manualFullSync()" class="bg-cyan-600 hover:bg-cyan-500 text-white font-bold py-2.5 rounded-xl transition">🔄 Sync Now (Pull & Merge)</button>
+                <button onclick="pushToCloud(false)" class="bg-slate-700 hover:bg-slate-600 text-slate-100 font-bold py-2.5 rounded-xl transition">⬆️ Push to Cloud</button>
+                <button onclick="confirmForcePull()" class="bg-amber-900/60 hover:bg-amber-800/70 text-amber-200 border border-amber-700/50 font-bold py-2.5 rounded-xl transition">⬇️ Force Pull</button>
+              </div>
+
+              <!-- Collapsible Apps Script Code -->
+              <details class="bg-slate-900/90 border border-slate-700 rounded-xl overflow-hidden">
+                <summary class="p-3 font-semibold text-amber-400 cursor-pointer flex items-center justify-between">
+                  <span>📜 Copy Google Apps Script Code (CloudSync + Readable Tabs)</span>
+                  <span class="text-[10px] text-slate-400">Click to expand</span>
+                </summary>
+                <div class="p-3 border-t border-slate-800 space-y-2">
+                  <button type="button" onclick="copyAppsScript()" class="bg-amber-600 hover:bg-amber-500 text-white font-bold px-3 py-1.5 rounded-lg text-[11px]">📋 Copy Script Code</button>
+                  <pre id="appsScriptCode" class="bg-slate-950 p-2.5 rounded-lg border border-slate-800 font-mono text-[10px] text-emerald-400 overflow-x-auto max-h-56">function getOrCreateSheet(ss, name) {
+  var sh = ss.getSheetByName(name);
+  return sh ? sh : ss.insertSheet(name);
+}
+
+function doGet(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = getOrCreateSheet(ss, 'CloudSync');
+  var raw = sh.getRange('A1').getValue();
+  var out = raw ? raw : JSON.stringify({ bills: [], pays: [], set: {}, bank: {}, deleted: { bills: [], pays: [] } });
+  return ContentService.createTextOutput(out).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var raw = e.postData && e.postData.contents ? e.postData.contents : '{}';
+  var d = JSON.parse(raw);
+  var sh = getOrCreateSheet(ss, 'CloudSync');
+  sh.getRange('A1').setValue(JSON.stringify(d));
+  sh.getRange('A2').setValue('Last Synced: ' + new Date().toLocaleString());
+
+  // Readable Invoices Summary Tab
+  var invSh = getOrCreateSheet(ss, 'Invoices');
+  invSh.clear();
+  invSh.appendRow(['Invoice No', 'Date', 'Party', 'DO No', 'Trips', 'Net MT', 'Grand Total']);
+  (d.bills || []).forEach(function(b) {
+    var net = (b.trips || []).reduce(function(s, t) { return s + (Number(t.net) || 0); }, 0);
+    invSh.appendRow([b.no, b.date, b.party, b.doNo || '', (b.trips || []).length, net.toFixed(3), b.grand || 0]);
+  });
+
+  // Readable Payments Summary Tab
+  var paySh = getOrCreateSheet(ss, 'Payments');
+  paySh.clear();
+  paySh.appendRow(['Date', 'Party', 'Mode', 'Ref', 'Amount', 'Note']);
+  (d.pays || []).forEach(function(p) {
+    paySh.appendRow([p.date, p.party, p.mode, p.ref || '', p.amt || 0, p.note || '']);
+  });
+
+  return ContentService.createTextOutput(JSON.stringify({ status: 'ok', time: Date.now() })).setMimeType(ContentService.MimeType.JSON);
+}</pre>
+                </div>
+              </details>
+            </div>
+
+            <!-- JSON Backup & Danger Zone -->
+            <div class="bg-slate-800/70 border border-slate-700/70 rounded-2xl p-4 space-y-3 text-xs">
+              <h2 class="text-sm font-extrabold text-slate-200 uppercase tracking-wider">💾 Local JSON Backup & Reset</h2>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="exportBackup()" class="flex-1 bg-slate-700 hover:bg-slate-600 text-white font-bold py-2.5 rounded-xl">⬇️ Download Backup</button>
+                <label class="flex-1 bg-slate-700 hover:bg-slate-600 text-white font-bold py-2.5 rounded-xl text-center cursor-pointer">
+                  ⬆️ Import Backup
+                  <input type="file" accept=".json" class="hidden" onchange="importBackup(this)">
+                </label>
+              </div>
+              <button onclick="confirmWipeAll()" class="w-full bg-red-950/70 hover:bg-red-900/80 text-red-300 border border-red-800/50 font-bold py-2 rounded-xl">🗑 Delete ALL Local Data</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- MOBILE BOTTOM NAV -->
+    <nav class="lg:hidden fixed bottom-0 left-0 right-0 bg-slate-900/95 backdrop-blur border-t border-slate-800 z-40 px-1 py-1.5 flex justify-around">
+      <button onclick="switchTab('invoice')" id="mob-invoice" class="mob-tab flex flex-col items-center px-2 py-1 text-orange-400 font-semibold"><span class="text-base">📝</span><span class="text-[10px]">Invoice</span></button>
+      <button onclick="switchTab('payments')" id="mob-payments" class="mob-tab flex flex-col items-center px-2 py-1 text-slate-400"><span class="text-base">💰</span><span class="text-[10px]">Payment</span></button>
+      <button onclick="switchTab('history')" id="mob-history" class="mob-tab flex flex-col items-center px-2 py-1 text-slate-400"><span class="text-base">📋</span><span class="text-[10px]">History</span></button>
+      <button onclick="switchTab('ledger')" id="mob-ledger" class="mob-tab flex flex-col items-center px-2 py-1 text-slate-400"><span class="text-base">📒</span><span class="text-[10px]">Ledger</span></button>
+      <button onclick="switchTab('settings')" id="mob-settings" class="mob-tab flex flex-col items-center px-2 py-1 text-slate-400"><span class="text-base">⚙️</span><span class="text-[10px]">Details</span></button>
+    </nav>
+  </div>
+
+  <!-- ===================== PRINT PREVIEW MODAL ===================== -->
+  <div id="previewModal" class="fixed inset-0 bg-slate-950/90 backdrop-blur-md z-50 hidden flex-col">
+    <div class="bg-slate-900 border-b border-slate-800 px-3 sm:px-5 py-3 flex items-center justify-between gap-2 shrink-0">
+      <div id="previewTitle" class="text-xs sm:text-sm font-bold text-white truncate">Print Preview</div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="previewWABtn" onclick="" class="hidden bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-3 py-2 rounded-lg"><i class="fa-brands fa-whatsapp"></i></button>
+        <button onclick="window.print()" class="bg-orange-600 hover:bg-orange-500 text-white font-bold text-xs px-3.5 py-2 rounded-lg shadow">🖨 Print / Save PDF</button>
+        <button onclick="openCleanPrintTab()" class="bg-slate-700 hover:bg-slate-600 text-slate-100 font-bold text-xs px-3 py-2 rounded-lg">↗ Clean Tab</button>
+        <button onclick="closePreview()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-2 rounded-lg text-xs font-bold">✕</button>
+      </div>
+    </div>
+    <div class="flex-grow overflow-y-auto p-3 sm:p-6 bg-slate-950">
+      <div id="previewContainer" class="max-w-4xl mx-auto"></div>
+    </div>
+  </div>
+
+  <!-- ===================== CUSTOM CONFIRM MODAL ===================== -->
+  <div id="confirmModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-slate-800 border border-slate-700 rounded-2xl p-5 max-w-sm w-full space-y-4 shadow-2xl">
+      <h3 id="confirmTitle" class="text-base font-bold text-white">Confirm</h3>
+      <p id="confirmMsg" class="text-xs text-slate-300 leading-relaxed"></p>
+      <div class="flex justify-end gap-2">
+        <button id="confirmCancel" class="bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-semibold px-4 py-2 rounded-xl">Cancel</button>
+        <button id="confirmOk" class="bg-orange-600 hover:bg-orange-500 text-white text-xs font-bold px-4 py-2 rounded-xl">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== TOAST CONTAINER ===================== -->
+  <div id="toastContainer" class="fixed bottom-16 lg:bottom-5 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ===================== DEDICATED PRINT SHEET (DIRECT CHILD OF BODY) ===================== -->
+  <div id="printSheet"></div>
+
+  <script>
+    /* =====================================================================
+       1. STORAGE KEYS, DEFAULTS & STATE
+       ===================================================================== */
+    const LS = {
+      BILLS: 'rt_bills',
+      SET: 'rt_set',
+      BANK: 'rt_bank',
+      PAYS: 'rt_pays',
+      CLOUD_URL: 'rt_cloud_url',
+      LEGACY_URL: 'rt_sync_url',
+      AUTO_SYNC: 'rt_auto_sync',
+      AUTO_PUSH: 'rt_auto_push',
+      DELETED: 'rt_deleted',
+      LAST_SYNC: 'rt_last_sync'
+    };
+
+    const DEF_SET = {
+      name: 'ROHAN TRANSPORT',
+      tag: 'TRANSPORT CONTRACTOR & COMMISSION AGENT',
+      addr: 'Lalpulia, Wani, Dist- Yavatmal 445304 (M.S)',
+      mob: '9822566254',
+      pan: 'CNLPT1141D'
+    };
+    const DEF_BANK = {
+      holder: 'ROHAN TRANSPORT',
+      bank: 'HDFC BANK',
+      acc: '50200101259578',
+      ifsc: 'HDFC0002490 (WANI)'
+    };
+
+    let bills = [];
+    let pays = [];
+    let deleted = { bills: [], pays: [] };
+    let editingId = null;
+    let isSyncing = false;
+    let lastPullEpoch = 0;
+    let pushDebounceTimer = null;
+
+    const $ = id => document.getElementById(id);
+
+    function safeJSON(raw, fallback) {
+      try {
+        const v = JSON.parse(raw);
+        return v !== null && v !== undefined ? v : fallback;
+      } catch (e) { return fallback; }
+    }
+
+    function getSet() {
+      const s = safeJSON(localStorage.getItem(LS.SET), {});
+      return { ...DEF_SET, ...s };
+    }
+
+    function getBank() {
+      const k = safeJSON(localStorage.getItem(LS.BANK), {});
+      return { ...DEF_BANK, ...k };
+    }
+
+    function getCloudUrl() {
+      return (localStorage.getItem(LS.CLOUD_URL) || localStorage.getItem(LS.LEGACY_URL) || '').trim();
+    }
+
+    function isAutoPullEnabled() {
+      const v = localStorage.getItem(LS.AUTO_SYNC);
+      return v === null ? true : v === 'true';
+    }
+
+    function isAutoPushEnabled() {
+      const v = localStorage.getItem(LS.AUTO_PUSH);
+      return v === null ? true : v === 'true';
+    }
+
+    /* Schema Migration for Legacy Bills */
+    function migrateBill(b) {
+      if (!b || typeof b !== 'object') return null;
+      const trips = (b.trips || []).map(t => ({
+        date: t.date || '',
+        challan: t.challan || '',
+        truck: String(t.truck || '').toUpperCase(),
+        mine: Number(t.mine != null ? t.mine : (t.net != null ? t.net : t.qty)) || 0,
+        net: Number(t.net != null ? t.net : t.qty) || 0,
+        rate: Number(t.rate) || 0
+      }));
+      const netSum = trips.reduce((s, t) => s + t.net, 0);
+      let services = Array.isArray(b.services) && b.services.length ? b.services.map(sv => ({
+        title: sv.title || 'Coal Transportation Services by Road',
+        sub: sv.sub || '',
+        sac: sv.sac || '9965',
+        src: sv.src || 'auto_net',
+        qty: Number(sv.qty) || 0,
+        rate: Number(sv.rate) || 0,
+        amount: Number(sv.amount) || (Number(sv.qty) || 0) * (Number(sv.rate) || 0)
+      })) : [{
+        title: b.stitle || 'Coal Transportation Services by Road',
+        sub: b.subnote || `As per Annexure A (${trips.length} Trips Billed on Net Wt.)`,
+        sac: b.sac || '9965',
+        src: 'auto_net',
+        qty: netSum,
+        rate: Number(b.rate) || 0,
+        amount: netSum * (Number(b.rate) || 0)
+      }];
+
+      const subtotal = services.reduce((s, sv) => s + sv.amount, 0);
+      const grand = b.grand != null ? Number(b.grand) : (b.round ? Math.round(subtotal) : subtotal);
+
+      return {
+        id: b.id || ('b' + Date.now() + Math.random().toString(36).slice(2, 6)),
+        no: String(b.no || b.inv_no || ''),
+        date: b.date || b.inv_date || '',
+        doNo: b.doNo || b.dono || '',
+        doQty: Number(b.doQty || b.doqty) || 0,
+        pan: b.pan || getSet().pan,
+        party: b.party || '',
+        paddr: b.paddr || '',
+        pgstin: b.pgstin || b.gstin || '',
+        pcontact: b.pcontact || b.mobile || '',
+        route: b.route || '',
+        commodity: b.commodity || b.item || 'Coal (Loose)',
+        trips,
+        services,
+        net: netSum,
+        subtotal,
+        round: !!b.round,
+        grand,
+        updatedAt: Number(b.updatedAt) || (b.createdAt ? Date.parse(b.createdAt) : Date.now()) || Date.now()
+      };
+    }
+
+    function migratePay(p) {
+      if (!p || typeof p !== 'object') return null;
+      return {
+        id: p.id || ('p' + Date.now() + Math.random().toString(36).slice(2, 6)),
+        party: p.party || '',
+        amt: Number(p.amt != null ? p.amt : p.amount) || 0,
+        date: p.date || '',
+        mode: p.mode || 'Bank Transfer (NEFT/RTGS)',
+        ref: p.ref || p.remarks || '',
+        note: p.note || '',
+        updatedAt: Number(p.updatedAt) || (p.createdAt ? Date.parse(p.createdAt) : Date.now()) || Date.now()
+      };
+    }
+
+    function loadLocal() {
+      if (!localStorage.getItem(LS.SET)) localStorage.setItem(LS.SET, JSON.stringify(DEF_SET));
+      if (!localStorage.getItem(LS.BANK)) localStorage.setItem(LS.BANK, JSON.stringify(DEF_BANK));
+      bills = safeJSON(localStorage.getItem(LS.BILLS), []).map(migrateBill).filter(Boolean);
+      pays = safeJSON(localStorage.getItem(LS.PAYS), []).map(migratePay).filter(Boolean);
+      const del = safeJSON(localStorage.getItem(LS.DELETED), { bills: [], pays: [] });
+      deleted = { bills: Array.isArray(del.bills) ? del.bills : [], pays: Array.isArray(del.pays) ? del.pays : [] };
+      $('headerFirmName').textContent = getSet().name || 'ROHAN TRANSPORT';
+    }
+
+    function persistLocal(triggerPush = true) {
+      localStorage.setItem(LS.BILLS, JSON.stringify(bills));
+      localStorage.setItem(LS.PAYS, JSON.stringify(pays));
+      localStorage.setItem(LS.DELETED, JSON.stringify(deleted));
+      if (triggerPush && isAutoPushEnabled() && getCloudUrl()) {
+        scheduleAutoPush();
+      }
+    }
+
+    /* =====================================================================
+       2. AUTOMATIC CLOUD SYNC ENGINE (AUTO-PULL + SAFE MERGE + AUTO-PUSH)
+       ===================================================================== */
+    function setSyncPill(status, customText) {
+      const pill = $('syncStatusPill');
+      const icon = $('syncPillIcon');
+      const text = $('syncPillText');
+      pill.className = 'px-2.5 py-1.5 rounded-full text-[11px] font-bold border transition flex items-center gap-1.5 touch-target ';
+
+      if (status === 'syncing') {
+        pill.className += 'bg-amber-950/80 border-amber-500/60 text-amber-300';
+        icon.innerHTML = '<span class="spin-icon">🔄</span>';
+        text.textContent = customText || 'Syncing...';
+      } else if (status === 'synced') {
+        const hhmm = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+        localStorage.setItem(LS.LAST_SYNC, hhmm);
+        pill.className += 'bg-emerald-950/80 border-emerald-500/60 text-emerald-300';
+        icon.textContent = '☁️';
+        text.textContent = customText || ('Synced ' + hhmm);
+        if ($('lastSyncedLabel')) $('lastSyncedLabel').textContent = 'Last synced: ' + hhmm;
+      } else if (status === 'error') {
+        pill.className += 'bg-red-950/80 border-red-500/60 text-red-300';
+        icon.textContent = '⚠️';
+        text.textContent = customText || 'Sync Error';
+      } else if (status === 'ready') {
+        pill.className += 'bg-slate-900/80 border-slate-600 text-slate-200 hover:bg-slate-700';
+        icon.textContent = '☁️';
+        text.textContent = customText || 'Tap to Sync';
+      } else {
+        pill.className += 'bg-slate-900/80 border-slate-700 text-slate-400';
+        icon.textContent = '☁️';
+        text.textContent = 'Local Only';
+      }
+    }
+
+    function parseCloudPayload(raw) {
+      let d = raw;
+      if (d && d.data && typeof d.data === 'object') d = d.data;
+      const parseField = (val, fb) => (typeof val === 'string' ? safeJSON(val, fb) : (val || fb));
+      return {
+        bills: parseField(d.bills, []).map(migrateBill).filter(Boolean),
+        pays: parseField(d.pays, []).map(migratePay).filter(Boolean),
+        set: parseField(d.set, null),
+        bank: parseField(d.bank, null),
+        deleted: parseField(d.deleted, { bills: [], pays: [] })
+      };
+    }
+
+    function mergeById(localArr, cloudArr, delSet) {
+      const map = new Map();
+      localArr.forEach(item => {
+        if (!delSet.has(item.id)) map.set(item.id, item);
+      });
+      cloudArr.forEach(item => {
+        if (delSet.has(item.id)) return;
+        const existing = map.get(item.id);
+        if (!existing || (Number(item.updatedAt) || 0) >= (Number(existing.updatedAt) || 0)) {
+          map.set(item.id, item);
+        }
+      });
+      return Array.from(map.values());
+    }
+
+    async function pullAndMergeFromCloud(opts = { silent: false, forceReplace: false, pushAfter: false }) {
+      const url = getCloudUrl();
+      if (!url) {
+        setSyncPill('local');
+        if (!opts.silent) toast('Settings mein Google Sheet Web App URL save karein.', 'error');
+        return false;
+      }
+      if (isSyncing) return false;
+      isSyncing = true;
+      setSyncPill('syncing');
+
+      try {
+        const sep = url.includes('?') ? '&' : '?';
+        const res = await fetch(url + sep + 't=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const json = await res.json();
+        const cloud = parseCloudPayload(json);
+
+        const beforeHash = JSON.stringify({ b: bills.length, p: pays.length, bu: bills.map(x => x.updatedAt), pu: pays.map(x => x.updatedAt) });
+
+        if (opts.forceReplace) {
+          bills = cloud.bills;
+          pays = cloud.pays;
+          deleted = {
+            bills: Array.isArray(cloud.deleted?.bills) ? cloud.deleted.bills : [],
+            pays: Array.isArray(cloud.deleted?.pays) ? cloud.deleted.pays : []
+          };
+        } else {
+          const delBills = new Set([...deleted.bills, ...(cloud.deleted?.bills || [])]);
+          const delPays = new Set([...deleted.pays, ...(cloud.deleted?.pays || [])]);
+          deleted = { bills: Array.from(delBills), pays: Array.from(delPays) };
+          bills = mergeById(bills, cloud.bills, delBills);
+          pays = mergeById(pays, cloud.pays, delPays);
+        }
+
+        if (cloud.set && cloud.set.name) {
+          localStorage.setItem(LS.SET, JSON.stringify({ ...getSet(), ...cloud.set }));
+        }
+        if (cloud.bank && (cloud.bank.acc || cloud.bank.bank)) {
+          localStorage.setItem(LS.BANK, JSON.stringify({ ...getBank(), ...cloud.bank }));
+        }
+
+        persistLocal(false);
+        lastPullEpoch = Date.now();
+
+        // Non-disruptive UI refresh (NEVER wipes the New Invoice form!)
+        refreshNonFormViews();
+        setSyncPill('synced');
+
+        const afterHash = JSON.stringify({ b: bills.length, p: pays.length, bu: bills.map(x => x.updatedAt), pu: pays.map(x => x.updatedAt) });
+        if (opts.forceReplace) {
+          toast('☁️ Cloud se poora data replace ho gaya!', 'success');
+        } else if (beforeHash !== afterHash) {
+          toast('☁️ Cloud se latest data sync ho gaya', 'success');
+        } else if (!opts.silent) {
+          toast('☁️ Data already up to date!', 'info');
+        }
+
+        isSyncing = false;
+        if (opts.pushAfter) {
+          await pushToCloud(true);
+        }
+        return true;
+      } catch (err) {
+        console.error('Cloud pull error:', err);
+        isSyncing = false;
+        setSyncPill('error');
+        if (!opts.silent) toast('Cloud pull failed. URL aur internet check karein.', 'error');
+        return false;
+      }
+    }
+
+    async function pushToCloud(silent = false, retryCount = 0) {
+      const url = getCloudUrl();
+      if (!url) {
+        if (!silent) toast('Pehle Google Sheet Web App URL save karein.', 'error');
+        return false;
+      }
+      setSyncPill('syncing', 'Saving...');
+      try {
+        const payload = {
+          bills,
+          pays,
+          set: getSet(),
+          bank: getBank(),
+          deleted,
+          syncedAt: Date.now()
+        };
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        setSyncPill('synced');
+        if (!silent) toast('☁️ Cloud par data save ho gaya!', 'success');
+        return true;
+      } catch (err) {
+        console.error('Cloud push error:', err);
+        if (retryCount < 1) {
+          setTimeout(() => pushToCloud(silent, retryCount + 1), 2500);
+        } else {
+          setSyncPill('error');
+          if (!silent) toast('Cloud push failed. Network check karein.', 'error');
+        }
+        return false;
+      }
+    }
+
+    function scheduleAutoPush() {
+      clearTimeout(pushDebounceTimer);
+      pushDebounceTimer = setTimeout(() => pushToCloud(true), 800);
+    }
+
+    async function manualFullSync() {
+      if (!getCloudUrl()) {
+        switchTab('settings');
+        toast('Cloud Sync ke liye Web App URL paste karein.', 'info');
+        return;
+      }
+      await pullAndMergeFromCloud({ silent: false, forceReplace: false, pushAfter: true });
+    }
+
+    function triggerResumePull() {
+      if (!getCloudUrl() || !isAutoPullEnabled()) return;
+      if (Date.now() - lastPullEpoch < 12000) return;
+      pullAndMergeFromCloud({ silent: true, forceReplace: false, pushAfter: false });
+    }
+
+    function refreshNonFormViews() {
+      $('headerFirmName').textContent = getSet().name || 'ROHAN TRANSPORT';
+      fillPartyDatalists();
+      renderHistory();
+      renderPayments();
+      fillLedgerParties();
+      renderLedger();
+      loadSettingsUI();
+    }
+
+    /* =====================================================================
+       3. NAVIGATION, TOASTS & CUSTOM CONFIRM
+       ===================================================================== */
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-content').forEach(s => s.classList.add('hidden'));
+      $('tab-' + tab).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-tab').forEach(b => {
+        b.className = 'nav-tab px-3.5 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-400 hover:text-white hover:bg-slate-800';
+      });
+      const activeDesk = $('tab-btn-' + tab);
+      if (activeDesk) activeDesk.className = 'nav-tab px-3.5 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-orange-600 text-white shadow';
+
+      document.querySelectorAll('.mob-tab').forEach(b => {
+        b.classList.remove('text-orange-400', 'font-semibold');
+        b.classList.add('text-slate-400');
+      });
+      const activeMob = $('mob-' + tab);
+      if (activeMob) {
+        activeMob.classList.add('text-orange-400', 'font-semibold');
+        activeMob.classList.remove('text-slate-400');
+      }
+
+      if (tab === 'history') renderHistory();
+      if (tab === 'payments') renderPayments();
+      if (tab === 'ledger') { fillLedgerParties(); renderLedger(); }
+      if (tab === 'settings') loadSettingsUI();
+    }
+
+    function toast(msg, type = 'info') {
+      const el = document.createElement('div');
+      const cls = type === 'success' ? 'bg-emerald-900/95 border-emerald-600 text-emerald-100'
+                : type === 'error' ? 'bg-red-900/95 border-red-600 text-red-100'
+                : 'bg-slate-800/95 border-slate-600 text-slate-100';
+      el.className = `px-3.5 py-2.5 rounded-xl border ${cls} shadow-2xl text-xs font-semibold pointer-events-auto transition-all duration-300`;
+      el.textContent = msg;
+      $('toastContainer').appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3200);
+    }
+
+    function askConfirm(title, msg, onYes) {
+      $('confirmTitle').textContent = title;
+      $('confirmMsg').textContent = msg;
+      const m = $('confirmModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      const close = () => { m.classList.add('hidden'); m.classList.remove('flex'); };
+      $('confirmCancel').onclick = close;
+      $('confirmOk').onclick = () => { close(); onYes(); };
+    }
+
+    /* =====================================================================
+       4. FORMATTING & INDIAN AMOUNT IN WORDS
+       ===================================================================== */
+    const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const money = n => '₹' + Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const f2 = n => Number(n || 0).toFixed(2);
+    const f3 = n => Number(n || 0).toFixed(3);
+    function fmtDate(d) {
+      if (!d) return '';
+      if (/^\d{4}-\d{2}-\d{2}$/.test(d)) { const p = d.split('-'); return `${p[2]}/${p[1]}/${p[0]}`; }
+      return d;
+    }
+
+    const ONES = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+    const TENS = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+    function two(n) { return n < 20 ? ONES[n] : TENS[Math.floor(n / 10)] + (n % 10 ? ' ' + ONES[n % 10] : ''); }
+    function three(n) { let s = ''; if (n >= 100) { s += ONES[Math.floor(n / 100)] + ' Hundred'; n %= 100; if (n) s += ' '; } if (n) s += two(n); return s; }
+    function inWords(num) {
+      let n = Math.floor(Number(num) || 0), p = Math.round(((Number(num) || 0) - n) * 100), out = '';
+      if (n >= 10000000) { out += three(Math.floor(n / 10000000)) + ' Crore'; n %= 10000000; if (n) out += ' '; }
+      if (n >= 100000) { out += three(Math.floor(n / 100000)) + ' Lakh'; n %= 100000; if (n) out += ' '; }
+      if (n >= 1000) { out += three(Math.floor(n / 1000)) + ' Thousand'; n %= 1000; if (n) out += ' '; }
+      if (n > 0) out += three(n);
+      if (!out) out = 'Zero';
+      return 'INR ' + out.trim() + (p ? ' and ' + two(p) + ' Paise' : '') + ' Only';
+    }
+
+    /* =====================================================================
+       5. PARTIES, TRIPS TABLE & SMART EXCEL PARSER
+       ===================================================================== */
+    function allParties() {
+      return [...new Set([...bills.map(b => b.party), ...pays.map(p => p.party)].filter(Boolean))].sort();
+    }
+    function fillPartyDatalists() {
+      $('partyDatalist').innerHTML = allParties().map(p => `<option value="${esc(p)}">`).join('');
+    }
+    function autoFillParty(name) {
+      const prev = bills.find(b => b.party.toLowerCase() === String(name || '').trim().toLowerCase());
+      if (!prev) return;
+      if (prev.paddr) $('inv_paddr').value = prev.paddr;
+      if (prev.pgstin) $('inv_pgstin').value = prev.pgstin;
+      if (prev.pcontact) $('inv_pcontact').value = prev.pcontact;
+      if (prev.route) $('inv_route').value = prev.route;
+      if (prev.commodity) $('inv_commodity').value = prev.commodity;
+    }
+
+    function addTripRow(t = {}) {
+      const tr = document.createElement('tr');
+      tr.className = 'hover:bg-slate-800/40';
+      tr.innerHTML = `
+        <td class="p-1.5 text-center text-slate-500 font-mono idx"></td>
+        <td class="p-1.5"><input class="t_date w-full bg-slate-950 border border-slate-800 rounded px-1.5 py-1 text-xs text-white" placeholder="DD/MM/YYYY" value="${esc(t.date || '')}"></td>
+        <td class="p-1.5"><input class="t_ch w-full bg-slate-950 border border-slate-800 rounded px-1.5 py-1 text-xs font-mono text-white" placeholder="Challan" value="${esc(t.challan || '')}"></td>
+        <td class="p-1.5"><input class="t_truck w-full bg-slate-950 border border-slate-800 rounded px-1.5 py-1 text-xs font-mono uppercase text-amber-300 font-semibold" placeholder="MH34BZ2993" value="${esc(t.truck || '')}"></td>
+        <td class="p-1.5"><input class="t_mine w-full bg-slate-950 border border-slate-800 rounded px-1.5 py-1 text-xs font-mono text-right text-cyan-300" type="text" inputmode="decimal" value="${t.mine != null && t.mine !== '' ? esc(t.mine) : ''}"></td>
+        <td class="p-1.5"><input class="t_net w-full bg-slate-950 border border-slate-800 rounded px-1.5 py-1 text-xs font-mono text-right text-emerald-300" type="text" inputmode="decimal" value="${t.net != null && t.net !== '' ? esc(t.net) : ''}"></td>
+        <td class="p-1.5 text-right font-mono text-amber-300 t_short">0 Kg</td>
+        <td class="p-1.5 text-right font-mono text-slate-200 t_amt">0.00</td>
+        <td class="p-1.5 text-center"><button type="button" class="rm text-red-400 hover:text-red-300 px-1">✕</button></td>`;
+      tr.querySelector('.rm').onclick = () => { tr.remove(); recalcAll(); };
+      tr.querySelectorAll('input').forEach(i => i.addEventListener('input', recalcAll));
+      $('tripsBody').appendChild(tr);
+      recalcAll();
+    }
+
+    function clearTrips() {
+      $('tripsBody').innerHTML = '';
+      addTripRow();
+      recalcAll();
+    }
+
+    function readTrips() {
+      return [...document.querySelectorAll('#tripsBody tr')].map(tr => ({
+        date: tr.querySelector('.t_date').value.trim(),
+        challan: tr.querySelector('.t_ch').value.trim(),
+        truck: tr.querySelector('.t_truck').value.trim().toUpperCase(),
+        mine: parseFloat(tr.querySelector('.t_mine').value) || 0,
+        net: parseFloat(tr.querySelector('.t_net').value) || 0
+      })).filter(t => t.truck || t.net > 0 || t.mine > 0 || t.date);
+    }
+
+    /* Smart Regex-Driven Excel / Google Sheets Parser */
+    function normDate(s) {
+      s = String(s || '').trim();
+      let m = s.match(/^(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{2,4})$/);
+      if (m) {
+        const y = m[3].length === 2 ? '20' + m[3] : m[3];
+        return `${m[1].padStart(2, '0')}/${m[2].padStart(2, '0')}/${y}`;
+      }
+      m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+      if (m) return `${m[3].padStart(2, '0')}/${m[2].padStart(2, '0')}/${m[1]}`;
+      return s;
+    }
+
+    function parseExcelLines(text) {
+      const lines = String(text || '').split(/\r?\n/);
+      const rows = [];
+      const dateRe = /^(\d{1,2}[\/\-\.]\d{1,2}[\/\-\.]\d{2,4}|\d{4}-\d{1,2}-\d{1,2}|\d{1,2}-[A-Za-z]{3}-\d{2,4})$/;
+      const truckRe = /^[A-Z]{2}\s*\d{1,2}\s*[A-Z]{1,3}\s*\d{3,4}$/i;
+
+      for (let line of lines) {
+        if (!line.trim()) continue;
+        const cells = (line.includes('\t') ? line.split('\t') : line.split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/))
+          .map(x => x.trim().replace(/^"|"$/g, ''));
+        if (cells.length < 3) continue;
+        const joined = cells.join(' ').toLowerCase();
+        if ((joined.includes('truck') && joined.includes('date')) || joined.startsWith('total') || joined.startsWith('sr ')) continue;
+
+        let dateIdx = cells.findIndex(c => dateRe.test(c));
+        let truckIdx = cells.findIndex(c => truckRe.test(c));
+
+        if (truckIdx !== -1) {
+          const dateVal = dateIdx !== -1 ? normDate(cells[dateIdx]) : '';
+          let challanVal = '';
+          if (dateIdx !== -1 && truckIdx > dateIdx + 1) {
+            challanVal = cells[dateIdx + 1];
+          }
+          const afterTruck = cells.slice(truckIdx + 1).map(x => parseFloat(String(x).replace(/,/g, ''))).filter(n => !isNaN(n));
+          if (afterTruck.length >= 2) {
+            rows.push({ date: dateVal, challan: challanVal, truck: cells[truckIdx].toUpperCase().replace(/\s+/g, ''), mine: afterTruck[0], net: afterTruck[1] });
+          } else if (afterTruck.length === 1) {
+            rows.push({ date: dateVal, challan: challanVal, truck: cells[truckIdx].toUpperCase().replace(/\s+/g, ''), mine: afterTruck[0], net: afterTruck[0] });
+          }
+        } else {
+          // Fallback by column count (skipping leading SR integer if present)
+          let c = [...cells];
+          if (/^\d{1,4}$/.test(c[0]) && c.length >= 4 && dateRe.test(c[1])) c.shift();
+          const toNum = x => { const n = parseFloat(String(x).replace(/,/g, '')); return isNaN(n) ? 0 : n; };
+          if (c.length >= 5) {
+            const net = toNum(c[4]);
+            if (net > 0) rows.push({ date: normDate(c[0]), challan: c[1], truck: c[2].toUpperCase(), mine: toNum(c[3]) || net, net });
+          } else if (c.length === 4) {
+            const net = toNum(c[3]);
+            if (net > 0) rows.push({ date: normDate(c[0]), challan: '', truck: c[1].toUpperCase(), mine: toNum(c[2]) || net, net });
+          } else if (c.length === 3) {
+            const net = toNum(c[2]);
+            if (net > 0) rows.push({ date: normDate(c[0]), challan: '', truck: c[1].toUpperCase(), mine: net, net });
+          }
+        }
+      }
+      return rows;
+    }
+
+    function handlePasteAuto(e) {
+      setTimeout(() => {
+        if ($('excelPaste').value.trim()) parseExcelInput();
+      }, 60);
+    }
+
+    function parseExcelInput() {
+      const rows = parseExcelLines($('excelPaste').value);
+      if (!rows.length) { toast('Valid trip rows nahi mile. Format check karein.', 'error'); return; }
+      $('tripsBody').innerHTML = '';
+      rows.forEach(r => addTripRow(r));
+      $('excelPaste').value = '';
+      recalcAll();
+      toast(`✅ ${rows.length} trips successfully add ho gaye!`, 'success');
+    }
+
+    function handleCSVUpload(inp) {
+      const f = inp.files[0];
+      if (!f) return;
+      const rd = new FileReader();
+      rd.onload = e => {
+        const rows = parseExcelLines(e.target.result);
+        if (!rows.length) { toast('CSV file mein valid rows nahi mile.', 'error'); return; }
+        $('tripsBody').innerHTML = '';
+        rows.forEach(r => addTripRow(r));
+        recalcAll();
+        toast(`✅ ${rows.length} trips loaded from ${f.name}`, 'success');
+      };
+      rd.readAsText(f);
+      inp.value = '';
+    }
+
+    /* =====================================================================
+       6. MULTI-SAC SERVICES & LIVE CALCULATION ENGINE
+       ===================================================================== */
+    function addServiceRow(sv = {}) {
+      const wrap = $('servicesWrap');
+      const idx = wrap.children.length;
+      const div = document.createElement('div');
+      div.className = 'svc-row bg-slate-900/80 border border-slate-700/80 rounded-xl p-3 space-y-2';
+      div.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold text-amber-400 svc-label">Service #${idx + 1}</span>
+          <button type="button" class="svc-del text-[11px] text-red-400 hover:text-red-300 ${idx === 0 ? 'hidden' : ''}">✕ Remove</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 text-xs">
+          <div class="sm:col-span-5">
+            <label class="block text-[10px] text-slate-400 mb-0.5">Service Title *</label>
+            <input class="svc-title w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-white font-semibold" value="${esc(sv.title || 'Coal Transportation Services by Road')}">
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-[10px] text-slate-400 mb-0.5">SAC Code</label>
+            <input list="sacList" class="svc-sac w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 font-mono text-white" value="${esc(sv.sac || '9965')}">
+          </div>
+          <div class="sm:col-span-5">
+            <label class="block text-[10px] text-slate-400 mb-0.5">Quantity Source</label>
+            <select class="svc-src w-full bg-slate-950 border border-slate-800 rounded-lg px-2 py-1.5 text-white">
+              <option value="auto_net" ${sv.src === 'auto_net' || !sv.src ? 'selected' : ''}>Auto: Total Net Wt (Trips)</option>
+              <option value="auto_mine" ${sv.src === 'auto_mine' ? 'selected' : ''}>Auto: Total Mine Wt (Trips)</option>
+              <option value="auto_do" ${sv.src === 'auto_do' ? 'selected' : ''}>Auto: DO Allotted Qty</option>
+              <option value="manual" ${sv.src === 'manual' ? 'selected' : ''}>Manual Quantity Entry</option>
+            </select>
+          </div>
+          <div class="sm:col-span-5">
+            <label class="block text-[10px] text-slate-400 mb-0.5">Subtitle / Description (Line 2)</label>
+            <input class="svc-sub w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-slate-300" value="${esc(sv.sub || 'As per Annexure A (Net Delivered Weight)')}">
+          </div>
+          <div class="sm:col-span-3">
+            <label class="block text-[10px] text-slate-400 mb-0.5">Billed Qty (MT)</label>
+            <input type="text" inputmode="decimal" class="svc-qty w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 font-mono text-right text-emerald-300 font-bold" value="${sv.qty != null ? esc(sv.qty) : '0.000'}">
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-[10px] text-slate-400 mb-0.5">Rate (₹/MT)</label>
+            <input type="text" inputmode="decimal" class="svc-rate w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 font-mono text-right text-amber-300 font-bold" value="${sv.rate != null ? esc(sv.rate) : '580'}">
+          </div>
+          <div class="sm:col-span-2 flex flex-col justify-end items-end">
+            <span class="text-[10px] text-slate-400">Amount</span>
+            <span class="svc-amt font-mono font-bold text-white text-xs py-1.5">₹0.00</span>
+          </div>
+        </div>`;
+
+      div.querySelector('.svc-del').onclick = () => { div.remove(); renumberServices(); recalcAll(); };
+      div.querySelector('.svc-src').addEventListener('change', recalcAll);
+      div.querySelector('.svc-rate').addEventListener('input', recalcAll);
+      // Direct typing into Billed Qty switches source to manual WITHOUT losing focus
+      div.querySelector('.svc-qty').addEventListener('input', () => {
+        const sel = div.querySelector('.svc-src');
+        if (sel.value !== 'manual') sel.value = 'manual';
+        recalcAll();
+      });
+
+      wrap.appendChild(div);
+      recalcAll();
+    }
+
+    function renumberServices() {
+      [...document.querySelectorAll('.svc-row')].forEach((r, i) => {
+        r.querySelector('.svc-label').textContent = 'Service #' + (i + 1);
+        r.querySelector('.svc-del').classList.toggle('hidden', i === 0);
+      });
+    }
+
+    function addServicePreset(sac) {
+      if (sac === '9965') addServiceRow({ title: 'Coal Transportation Services by Road', sac: '9965', sub: 'As per Annexure A (Net Delivered Weight)', src: 'auto_net', rate: 580 });
+      if (sac === '9987') addServiceRow({ title: 'Coal Loading & Handling Charges', sac: '9987', sub: 'Payloader Loading & Yard Handling Charges', src: 'auto_do', rate: 30 });
+      if (sac === '9967') addServiceRow({ title: 'Shifting / Unloading Charges', sac: '9967', sub: 'Internal Shifting & Unloading Support', src: 'auto_net', rate: 45 });
+    }
+
+    function readServices() {
+      return [...document.querySelectorAll('.svc-row')].map(r => {
+        const qty = parseFloat(r.querySelector('.svc-qty').value) || 0;
+        const rate = parseFloat(r.querySelector('.svc-rate').value) || 0;
+        return {
+          title: r.querySelector('.svc-title').value.trim() || 'GTA Service',
+          sub: r.querySelector('.svc-sub').value.trim(),
+          sac: r.querySelector('.svc-sac').value.trim() || '9965',
+          src: r.querySelector('.svc-src').value,
+          qty,
+          rate,
+          amount: Math.round(qty * rate * 100) / 100
+        };
+      });
+    }
+
+    function recalcAll() {
+      const rows = [...document.querySelectorAll('#tripsBody tr')];
+      const firstSvcRate = parseFloat(document.querySelector('.svc-row .svc-rate')?.value) || 0;
+      let mineSum = 0, netSum = 0, shortKg = 0, freightSum = 0, validTrips = 0;
+
+      rows.forEach((tr, i) => {
+        tr.querySelector('.idx').textContent = i + 1;
+        const mine = parseFloat(tr.querySelector('.t_mine').value) || 0;
+        const net = parseFloat(tr.querySelector('.t_net').value) || 0;
+        const truck = tr.querySelector('.t_truck').value.trim();
+        if (truck || mine > 0 || net > 0) validTrips++;
+        mineSum += mine;
+        netSum += net;
+        const sh = Math.max(0, Math.round((mine - net) * 1000));
+        shortKg += sh;
+        const amt = net * firstSvcRate;
+        freightSum += amt;
+        tr.querySelector('.t_short').textContent = sh + ' Kg';
+        tr.querySelector('.t_amt').textContent = f2(amt);
+      });
+
+      $('sumTrips').textContent = validTrips;
+      $('sumMine').textContent = f3(mineSum) + ' MT';
+      $('sumNet').textContent = f3(netSum) + ' MT';
+      $('sumShort').textContent = shortKg + ' Kg';
+      $('sumFreight').textContent = money(freightSum);
+
+      const doQty = parseFloat($('inv_doqty').value) || 0;
+      let subTotal = 0;
+      document.querySelectorAll('.svc-row').forEach(r => {
+        const src = r.querySelector('.svc-src').value;
+        const qtyInp = r.querySelector('.svc-qty');
+        if (src === 'auto_net') qtyInp.value = f3(netSum);
+        else if (src === 'auto_mine') qtyInp.value = f3(mineSum);
+        else if (src === 'auto_do') qtyInp.value = f3(doQty);
+
+        const q = parseFloat(qtyInp.value) || 0;
+        const rt = parseFloat(r.querySelector('.svc-rate').value) || 0;
+        const a = Math.round(q * rt * 100) / 100;
+        subTotal += a;
+        r.querySelector('.svc-amt').textContent = money(a);
+      });
+
+      const round = $('inv_round').checked;
+      const grand = round ? Math.round(subTotal) : Math.round(subTotal * 100) / 100;
+      const ro = grand - subTotal;
+      $('totSub').textContent = money(subTotal);
+      $('totRo').textContent = money(ro);
+      $('totGrand').textContent = money(grand);
+      $('totWords').textContent = inWords(grand);
+    }
+
+    /* =====================================================================
+       7. INVOICE SAVE, EDIT, DELETE & HISTORY
+       ===================================================================== */
+    function nextInvNo() {
+      let mx = 0;
+      bills.forEach(b => { const m = String(b.no).match(/(\d+)\s*$/); if (m) mx = Math.max(mx, +m[1]); });
+      return String(mx + 1);
+    }
+
+    function resetInvoiceForm() {
+      editingId = null;
+      $('inv_id').value = '';
+      $('formHeading').querySelector('span').textContent = 'New Tax Invoice';
+      $('editingTag').classList.add('hidden');
+      $('inv_no').value = nextInvNo();
+      $('inv_date').value = new Date().toISOString().slice(0, 10);
+      ['inv_dono', 'inv_doqty', 'inv_party', 'inv_paddr', 'inv_pgstin', 'inv_pcontact', 'inv_route'].forEach(id => $(id).value = '');
+      $('inv_commodity').value = 'Coal (Loose)';
+      $('inv_pan').value = getSet().pan || '';
+      $('inv_round').checked = false;
+      $('excelPaste').value = '';
+      $('tripsBody').innerHTML = '';
+      addTripRow();
+      $('servicesWrap').innerHTML = '';
+      addServiceRow();
+      fillPartyDatalists();
+      recalcAll();
+    }
+
+    function formToBill(tmpId) {
+      const trips = readTrips();
+      const services = readServices();
+      const net = trips.reduce((s, t) => s + t.net, 0);
+      const subtotal = services.reduce((s, sv) => s + sv.amount, 0);
+      const round = $('inv_round').checked;
+      const grand = round ? Math.round(subtotal) : Math.round(subtotal * 100) / 100;
+      return {
+        id: tmpId || editingId || ('b' + Date.now()),
+        no: $('inv_no').value.trim() || nextInvNo(),
+        date: $('inv_date').value,
+        doNo: $('inv_dono').value.trim(),
+        doQty: parseFloat($('inv_doqty').value) || 0,
+        pan: $('inv_pan').value.trim().toUpperCase(),
+        party: $('inv_party').value.trim(),
+        paddr: $('inv_paddr').value.trim(),
+        pgstin: $('inv_pgstin').value.trim().toUpperCase(),
+        pcontact: $('inv_pcontact').value.trim(),
+        route: $('inv_route').value.trim(),
+        commodity: $('inv_commodity').value.trim() || 'Coal (Loose)',
+        trips,
+        services,
+        net,
+        subtotal,
+        round,
+        grand,
+        updatedAt: Date.now()
+      };
+    }
+
+    function handleSaveInvoice(e) {
+      e.preventDefault();
+      const b = formToBill();
+      if (!b.party) { toast('Party Name enter karein.', 'error'); return; }
+      if (!b.services.length) { toast('Kam se kam 1 service add karein.', 'error'); return; }
+
+      if (editingId) {
+        const idx = bills.findIndex(x => x.id === editingId);
+        if (idx >= 0) bills[idx] = b; else bills.unshift(b);
+      } else {
+        bills.unshift(b);
+      }
+      persistLocal(true);
+      const wasEdit = !!editingId;
+      resetInvoiceForm();
+      renderHistory();
+      toast(wasEdit ? `✅ Invoice #${b.no} updated!` : `✅ Invoice #${b.no} saved!`, 'success');
+    }
+
+    function renderHistory() {
+      const q = ($('histSearch')?.value || '').toLowerCase();
+      const list = [...bills]
+        .filter(b => !q || b.no.toLowerCase().includes(q) || b.party.toLowerCase().includes(q) || (b.doNo || '').toLowerCase().includes(q))
+        .sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.updatedAt || 0) - (a.updatedAt || 0));
+
+      $('histCount').textContent = `${list.length} invoices`;
+      if (!list.length) {
+        $('histBody').innerHTML = '<tr><td colspan="8" class="p-8 text-center text-slate-500">No invoices found.</td></tr>';
+        return;
+      }
+      $('histBody').innerHTML = list.map(b => `
+        <tr class="hover:bg-slate-800/40">
+          <td class="p-3 font-mono font-bold text-amber-400">${esc(b.no)}</td>
+          <td class="p-3 text-slate-300">${fmtDate(b.date)}</td>
+          <td class="p-3 font-semibold text-white">${esc(b.party)}</td>
+          <td class="p-3 font-mono text-slate-400">${esc(b.doNo || '—')}</td>
+          <td class="p-3 text-right font-mono">${b.trips.length}</td>
+          <td class="p-3 text-right font-mono text-emerald-400">${f3(b.net)}</td>
+          <td class="p-3 text-right font-mono font-bold text-white">${money(b.grand)}</td>
+          <td class="p-3 text-center whitespace-nowrap">
+            <button onclick="previewBillById('${b.id}')" class="px-2 py-1 bg-slate-700 hover:bg-slate-600 text-cyan-300 rounded-lg mr-1" title="Preview / Print">👁</button>
+            <button onclick="shareBillWAById('${b.id}')" class="px-2 py-1 bg-emerald-900/70 hover:bg-emerald-800 text-emerald-300 rounded-lg mr-1" title="WhatsApp"><i class="fa-brands fa-whatsapp"></i></button>
+            <button onclick="editBillById('${b.id}')" class="px-2 py-1 bg-amber-900/70 hover:bg-amber-800 text-amber-300 rounded-lg mr-1" title="Edit">✏️</button>
+            <button onclick="deleteBillById('${b.id}')" class="px-2 py-1 bg-red-950/80 hover:bg-red-900 text-red-300 rounded-lg" title="Delete">🗑</button>
+          </td>
+        </tr>`).join('');
+    }
+
+    function editBillById(id) {
+      const b = bills.find(x => x.id === id);
+      if (!b) return;
+      editingId = id;
+      $('inv_id').value = id;
+      $('formHeading').querySelector('span').textContent = 'Edit Invoice #' + b.no;
+      $('editingTag').classList.remove('hidden');
+      $('inv_no').value = b.no;
+      $('inv_date').value = b.date || '';
+      $('inv_dono').value = b.doNo || '';
+      $('inv_doqty').value = b.doQty || '';
+      $('inv_pan').value = b.pan || '';
+      $('inv_party').value = b.party || '';
+      $('inv_paddr').value = b.paddr || '';
+      $('inv_pgstin').value = b.pgstin || '';
+      $('inv_pcontact').value = b.pcontact || '';
+      $('inv_route').value = b.route || '';
+      $('inv_commodity').value = b.commodity || 'Coal (Loose)';
+      $('inv_round').checked = !!b.round;
+
+      $('tripsBody').innerHTML = '';
+      (b.trips.length ? b.trips : [{}]).forEach(t => addTripRow(t));
+      $('servicesWrap').innerHTML = '';
+      (b.services.length ? b.services : [{}]).forEach(sv => addServiceRow(sv));
+      recalcAll();
+      switchTab('invoice');
+    }
+
+    function deleteBillById(id) {
+      const b = bills.find(x => x.id === id);
+      if (!b) return;
+      askConfirm('Delete Invoice', `Invoice #${b.no} (${b.party}) ko delete karein?`, () => {
+        bills = bills.filter(x => x.id !== id);
+        if (!deleted.bills.includes(id)) deleted.bills.push(id);
+        persistLocal(true);
+        renderHistory();
+        renderLedger();
+        toast('Invoice deleted.', 'info');
+      });
+    }
+
+    /* =====================================================================
+       8. PAYMENTS & LEDGER
+       ===================================================================== */
+    function handleSavePayment(e) {
+      e.preventDefault();
+      const party = $('p_party').value.trim();
+      const amt = parseFloat($('p_amt').value) || 0;
+      if (!party || amt <= 0) { toast('Party aur valid amount daalein.', 'error'); return; }
+      pays.unshift({
+        id: 'p' + Date.now(),
+        party,
+        amt,
+        date: $('p_date').value,
+        mode: $('p_mode').value,
+        ref: $('p_ref').value.trim(),
+        note: $('p_note').value.trim(),
+        updatedAt: Date.now()
+      });
+      persistLocal(true);
+      $('p_amt').value = ''; $('p_ref').value = ''; $('p_note').value = '';
+      fillPartyDatalists();
+      renderPayments();
+      toast(`✅ Payment ${money(amt)} saved!`, 'success');
+    }
+
+    function renderPayments() {
+      const sorted = [...pays].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      const total = sorted.reduce((s, p) => s + p.amt, 0);
+      $('payTotalBadge').textContent = `Total: ${money(total)}`;
+      if (!sorted.length) {
+        $('payListBody').innerHTML = '<tr><td colspan="6" class="p-6 text-center text-slate-500">No payments yet.</td></tr>';
+        return;
+      }
+      $('payListBody').innerHTML = sorted.map(p => `
+        <tr class="hover:bg-slate-800/40">
+          <td class="p-2.5 text-slate-300">${fmtDate(p.date)}</td>
+          <td class="p-2.5 font-semibold text-white">${esc(p.party)}${p.note ? `<div class="text-[10px] text-slate-400">${esc(p.note)}</div>` : ''}</td>
+          <td class="p-2.5 text-slate-300">${esc(p.mode)}</td>
+          <td class="p-2.5 font-mono text-slate-400">${esc(p.ref || '—')}</td>
+          <td class="p-2.5 text-right font-mono font-bold text-emerald-400">+${money(p.amt)}</td>
+          <td class="p-2.5 text-center"><button onclick="deletePayById('${p.id}')" class="text-red-400 hover:text-red-300 px-1.5">🗑</button></td>
+        </tr>`).join('');
+    }
+
+    function deletePayById(id) {
+      const p = pays.find(x => x.id === id);
+      if (!p) return;
+      askConfirm('Delete Payment', `${p.party} ka ${money(p.amt)} payment delete karein?`, () => {
+        pays = pays.filter(x => x.id !== id);
+        if (!deleted.pays.includes(id)) deleted.pays.push(id);
+        persistLocal(true);
+        renderPayments();
+        renderLedger();
+        toast('Payment deleted.', 'info');
+      });
+    }
+
+    function fillLedgerParties() {
+      const sel = $('ledgerParty');
+      const cur = sel.value;
+      const ps = allParties();
+      sel.innerHTML = ps.length ? ps.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join('') : '<option value="">— No Parties —</option>';
+      if (ps.includes(cur)) sel.value = cur;
+    }
+
+    function getLedgerData(party) {
+      const pb = bills.filter(b => b.party === party);
+      const pp = pays.filter(x => x.party === party);
+      const entries = [];
+      pb.forEach(b => entries.push({ date: b.date || '', type: 'BILL', ref: `Invoice #${b.no}${b.doNo ? ' (DO: ' + b.doNo + ')' : ''}`, dr: b.grand, cr: 0, id: b.id }));
+      pp.forEach(x => entries.push({ date: x.date || '', type: 'PAYMENT', ref: `${x.mode}${x.ref ? ' · ' + x.ref : ''}${x.note ? ' · ' + x.note : ''}`, dr: 0, cr: x.amt, id: x.id }));
+      entries.sort((a, b) => a.date.localeCompare(b.date));
+      let billed = 0, received = 0, bal = 0;
+      const rows = entries.map(e => {
+        billed += e.dr; received += e.cr; bal += (e.dr - e.cr);
+        return { ...e, bal };
+      });
+      return { invCount: pb.length, billed, received, bal, rows };
+    }
+
+    function renderLedger() {
+      const party = $('ledgerParty').value;
+      if (!party) {
+        $('ld_cnt').textContent = '0'; $('ld_bil').textContent = '₹0.00'; $('ld_rec').textContent = '₹0.00'; $('ld_bal').textContent = '₹0.00';
+        $('ledgerBody').innerHTML = '<tr><td colspan="6" class="p-8 text-center text-slate-500">Select a party to view ledger.</td></tr>';
+        return;
+      }
+      const d = getLedgerData(party);
+      $('ld_cnt').textContent = d.invCount;
+      $('ld_bil').textContent = money(d.billed);
+      $('ld_rec').textContent = money(d.received);
+      $('ld_bal').textContent = money(d.bal);
+      $('ledgerBody').innerHTML = d.rows.map(r => `
+        <tr class="hover:bg-slate-800/40">
+          <td class="p-3 text-slate-300">${fmtDate(r.date)}</td>
+          <td class="p-3 font-medium text-white">${r.type === 'BILL' ? `<span class="underline cursor-pointer text-amber-300" onclick="previewBillById('${r.id}')">${esc(r.ref)}</span>` : esc(r.ref)}</td>
+          <td class="p-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${r.type === 'BILL' ? 'bg-orange-950 text-orange-400' : 'bg-emerald-950 text-emerald-400'}">${r.type}</span></td>
+          <td class="p-3 text-right font-mono text-orange-300">${r.dr ? money(r.dr) : '—'}</td>
+          <td class="p-3 text-right font-mono text-emerald-400">${r.cr ? money(r.cr) : '—'}</td>
+          <td class="p-3 text-right font-mono font-bold text-white">${money(r.bal)}</td>
+        </tr>`).join('');
+    }
+
+    /* =====================================================================
+       9. STRICT A4 PRINT ENGINE (PAGE 1 = INVOICE, PAGE 2+ = ANNEXURE A)
+       ===================================================================== */
+    function buildInvoicePagesHTML(b) {
+      const s = getSet(), k = getBank();
+      const trips = b.trips || [];
+      const services = b.services || [];
+      const CHUNK = 26;
+      const annxPages = trips.length ? Math.ceil(trips.length / CHUNK) : 0;
+      const totalPages = 1 + annxPages;
+      const ro = b.grand - b.subtotal;
+      const mineSum = trips.reduce((acc, t) => acc + t.mine, 0);
+      const netSum = trips.reduce((acc, t) => acc + t.net, 0);
+      const shortSum = trips.reduce((acc, t) => acc + Math.max(0, Math.round((t.mine - t.net) * 1000)), 0);
+      const freightRate = services[0]?.rate || 0;
+
+      let html = `
+        <div class="a4-page">
+          <div class="doc-mantra">|| SHRI GANESHYA NAMAH ||</div>
+          <div class="doc-firm">${esc(s.name)}</div>
+          <div class="doc-tag">${esc(s.tag)}</div>
+          <div class="doc-addr">${esc(s.addr)}${s.mob ? ' | Mob: ' + esc(s.mob) : ''}</div>
+          <div class="doc-band">TAX INVOICE (RCM)</div>
+
+          <table class="doc-split">
+            <tbody><tr>
+              <td>
+                <div class="doc-box-title">INVOICE & DO REFERENCE</div>
+                <table class="doc-kv">
+                  <tr><td class="k">Invoice No:</td><td class="v">${esc(b.no)}</td></tr>
+                  <tr><td class="k">Invoice Date:</td><td class="v">${fmtDate(b.date)}</td></tr>
+                  <tr><td class="k">D.O. No:</td><td class="v">${esc(b.doNo || '—')}</td></tr>
+                  <tr><td class="k">DO Allotted Qty:</td><td class="v">${b.doQty ? f2(b.doQty) + ' MT' : '—'}</td></tr>
+                  <tr><td class="k">Transporter PAN:</td><td class="v">${esc(b.pan || s.pan)}</td></tr>
+                </table>
+              </td>
+              <td>
+                <div class="doc-box-title">BILLED TO DETAILS</div>
+                <table class="doc-kv">
+                  <tr><td class="k">Party Name:</td><td class="v">${esc(b.party)}</td></tr>
+                  <tr><td class="k">Address:</td><td class="v">${esc(b.paddr || '—')}</td></tr>
+                  <tr><td class="k">GSTIN:</td><td class="v">${esc(b.pgstin || 'URP')}</td></tr>
+                  <tr><td class="k">Route:</td><td class="v">${esc(b.route || '—')}</td></tr>
+                  <tr><td class="k">Commodity:</td><td class="v">${esc(b.commodity || 'Coal (Loose)')}</td></tr>
+                </table>
+              </td>
+            </tr></tbody>
+          </table>
+
+          <table class="doc-tbl">
+            <thead>
+              <tr>
+                <th style="width:28px;text-align:center">SR</th>
+                <th>DESCRIPTION OF SERVICE</th>
+                <th style="width:54px;text-align:center">SAC</th>
+                <th style="width:86px;text-align:right">BILLED QTY (MT)</th>
+                <th style="width:74px;text-align:right">RATE (₹)</th>
+                <th style="width:98px;text-align:right">AMOUNT (₹)</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${services.map((sv, i) => `
+                <tr>
+                  <td style="text-align:center;font-weight:700">${i + 1}</td>
+                  <td>
+                    <div style="font-weight:700;color:#0f172a">${esc(sv.title)}</div>
+                    ${sv.sub ? `<div style="font-size:9px;color:#64748b;margin-top:1px">${esc(sv.sub)}</div>` : ''}
+                  </td>
+                  <td style="text-align:center;font-weight:600">${esc(sv.sac)}</td>
+                  <td style="text-align:right;font-weight:600">${f3(sv.qty)}</td>
+                  <td style="text-align:right">${f2(sv.rate)}</td>
+                  <td style="text-align:right;font-weight:700">${money(sv.amount)}</td>
+                </tr>`).join('')}
+            </tbody>
+          </table>
+
+          <table style="width:100%;border-collapse:collapse;margin-bottom:10px;font-size:10.2px">
+            <tr>
+              <td style="vertical-align:top;padding:7px 9px;border:1px solid #cbd5e1;background:#f8fafc">
+                <div style="font-size:9px;font-weight:800;color:#64748b;text-transform:uppercase">AMOUNT IN WORDS</div>
+                <div style="font-weight:700;color:#1F3864;margin-top:2px">${inWords(b.grand)}</div>
+                <div style="font-size:9px;color:#475569;margin-top:5px">Trips Annexed: <b>${trips.length}</b> | Total Net Wt: <b>${f3(netSum)} MT</b></div>
+              </td>
+              <td style="width:225px;vertical-align:top;border:1px solid #cbd5e1;padding:0">
+                <table style="width:100%;border-collapse:collapse;font-size:10.2px">
+                  <tr><td style="padding:4px 8px;color:#64748b">Sub Total:</td><td style="padding:4px 8px;text-align:right;font-weight:600">${money(b.subtotal)}</td></tr>
+                  <tr><td style="padding:4px 8px;color:#64748b">Round Off:</td><td style="padding:4px 8px;text-align:right;font-weight:600">${money(ro)}</td></tr>
+                  <tr class="doc-grand-row"><td style="padding:6px 8px;border-top:1px solid #C86A35">GRAND TOTAL:</td><td style="padding:6px 8px;text-align:right;border-top:1px solid #C86A35">${money(b.grand)}</td></tr>
+                </table>
+              </td>
+            </tr>
+          </table>
+
+          <div class="doc-rcm">* Tax Payable on Reverse Charge Mechanism (RCM): YES — Consignee to discharge GST @ 5% under GTA Services.</div>
+
+          <table style="width:100%;border-collapse:collapse;font-size:10px">
+            <tr>
+              <td style="width:58%;vertical-align:top;border:1px solid #cbd5e1;border-radius:4px;padding:7px 9px">
+                <div style="font-size:9.5px;font-weight:800;color:#1F3864;margin-bottom:3px">BANK DETAILS</div>
+                <div>A/C Holder: <b>${esc(k.holder)}</b></div>
+                <div>Bank Name: <b>${esc(k.bank)}</b></div>
+                <div>A/C Number: <b>${esc(k.acc)}</b></div>
+                <div>IFSC &amp; Branch: <b>${esc(k.ifsc)}</b></div>
+              </td>
+              <td style="width:42%;vertical-align:bottom;text-align:right;padding:4px 0 0 12px">
+                <div style="font-weight:700;color:#1F3864">For ${esc(s.name)}</div>
+                <div style="height:38px"></div>
+                <div style="border-top:1px solid #475569;display:inline-block;width:150px;text-align:center;padding-top:3px;font-size:9.5px;font-weight:700">Authorized Signatory</div>
+              </td>
+            </tr>
+          </table>
+
+          <div class="pfoot">
+            <span>${esc(s.name)} • Tax Invoice #${esc(b.no)}</span>
+            <span>Page 1 of ${totalPages}</span>
+          </div>
+        </div>`;
+
+      // Page 2+: Annexure A (26 rows per A4 page)
+      for (let p = 0; p < annxPages; p++) {
+        const slice = trips.slice(p * CHUNK, (p + 1) * CHUNK);
+        const isLast = p === annxPages - 1;
+        html += `
+          <div class="a4-page">
+            <div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #B84308;padding-bottom:4px;margin-bottom:8px">
+              <div>
+                <div style="font-size:13px;font-weight:800;color:#1F3864">ANNEXURE A — TRIP DETAILS</div>
+                <div style="font-size:9.5px;color:#475569">Party: <b>${esc(b.party)}</b> | DO No: <b>${esc(b.doNo || '—')}</b> | Rate: ₹${f2(freightRate)}/MT</div>
+              </div>
+              <div style="font-size:10px;color:#B84308;font-weight:700">Invoice #${esc(b.no)}</div>
+            </div>
+
+            <table class="doc-tbl">
+              <thead>
+                <tr>
+                  <th style="width:28px;text-align:center">SR</th>
+                  <th style="width:74px">DATE</th>
+                  <th style="width:68px">CHALLAN</th>
+                  <th>TRUCK NO</th>
+                  <th style="width:68px;text-align:right">MINE WT</th>
+                  <th style="width:68px;text-align:right">NET WT</th>
+                  <th style="width:66px;text-align:right">SHORTAGE</th>
+                  <th style="width:86px;text-align:right">AMOUNT (₹)</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${slice.map((t, i) => {
+                  const sh = Math.max(0, Math.round((t.mine - t.net) * 1000));
+                  return `<tr>
+                    <td style="text-align:center">${p * CHUNK + i + 1}</td>
+                    <td>${fmtDate(t.date)}</td>
+                    <td>${esc(t.challan || '—')}</td>
+                    <td style="font-weight:700">${esc(t.truck)}</td>
+                    <td style="text-align:right">${f3(t.mine)}</td>
+                    <td style="text-align:right;font-weight:600">${f3(t.net)}</td>
+                    <td style="text-align:right">${sh} Kg</td>
+                    <td style="text-align:right">${f2(t.net * freightRate)}</td>
+                  </tr>`;
+                }).join('')}
+                ${isLast ? `
+                  <tr class="doc-grand-row">
+                    <td colspan="4" style="text-align:right">TOTAL (${trips.length} TRIPS)</td>
+                    <td style="text-align:right">${f3(mineSum)}</td>
+                    <td style="text-align:right">${f3(netSum)}</td>
+                    <td style="text-align:right">${shortSum} Kg</td>
+                    <td style="text-align:right">${money(netSum * freightRate)}</td>
+                  </tr>` : ''}
+              </tbody>
+            </table>
+
+            <div class="pfoot">
+              <span>${esc(s.name)} • Annexure A — Invoice #${esc(b.no)}</span>
+              <span>Page ${p + 2} of ${totalPages}</span>
+            </div>
+          </div>`;
+      }
+      return html;
+    }
+
+    function buildLedgerPagesHTML(party) {
+      const s = getSet();
+      const d = getLedgerData(party);
+      const CHUNK = 28;
+      const totalPages = Math.max(1, Math.ceil(d.rows.length / CHUNK));
+      let html = '';
+
+      for (let p = 0; p < totalPages; p++) {
+        const slice = d.rows.slice(p * CHUNK, (p + 1) * CHUNK);
+        const isLast = p === totalPages - 1;
+        html += `
+          <div class="a4-page">
+            <div class="doc-firm">${esc(s.name)}</div>
+            <div class="doc-tag">PARTY STATEMENT &amp; RUNNING LEDGER</div>
+            <div class="doc-addr">${esc(s.addr)}${s.mob ? ' | Mob: ' + esc(s.mob) : ''}</div>
+            <div style="border-bottom:2px solid #B84308;margin:7px 0 10px 0"></div>
+
+            <table style="width:100%;border-collapse:collapse;border:1px solid #cbd5e1;background:#f8fafc;margin-bottom:10px;font-size:10.5px">
+              <tr>
+                <td style="padding:7px 10px">
+                  <div style="font-size:9px;color:#64748b">PARTY NAME</div>
+                  <div style="font-size:13px;font-weight:800;color:#1F3864">${esc(party)}</div>
+                </td>
+                <td style="padding:7px 10px;text-align:right">
+                  <div style="font-size:9.5px;color:#64748b">Date: <b>${fmtDate(new Date().toISOString().slice(0, 10))}</b></div>
+                  <div style="font-size:12px;font-weight:800;color:#B84308">Net Outstanding: ${money(d.bal)}</div>
+                </td>
+              </tr>
+            </table>
+
+            <table class="doc-tbl">
+              <thead>
+                <tr>
+                  <th style="width:74px">DATE</th>
+                  <th>PARTICULARS</th>
+                  <th style="width:68px">TYPE</th>
+                  <th style="width:88px;text-align:right">BILLED (Dr)</th>
+                  <th style="width:88px;text-align:right">RECEIVED (Cr)</th>
+                  <th style="width:94px;text-align:right">BALANCE</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${slice.map(r => `
+                  <tr>
+                    <td>${fmtDate(r.date)}</td>
+                    <td style="font-weight:600">${esc(r.ref)}</td>
+                    <td style="font-weight:700;color:${r.type === 'BILL' ? '#B84308' : '#047857'}">${r.type}</td>
+                    <td style="text-align:right">${r.dr ? money(r.dr) : '—'}</td>
+                    <td style="text-align:right;color:#047857">${r.cr ? money(r.cr) : '—'}</td>
+                    <td style="text-align:right;font-weight:700">${money(r.bal)}</td>
+                  </tr>`).join('')}
+                ${isLast ? `
+                  <tr class="doc-grand-row">
+                    <td colspan="3" style="text-align:right">TOTAL STATEMENT SUMMARY</td>
+                    <td style="text-align:right">${money(d.billed)}</td>
+                    <td style="text-align:right;color:#047857">${money(d.received)}</td>
+                    <td style="text-align:right">${money(d.bal)}</td>
+                  </tr>` : ''}
+              </tbody>
+            </table>
+
+            <div class="pfoot">
+              <span>${esc(s.name)} • Party Ledger (${esc(party)})</span>
+              <span>Page ${p + 1} of ${totalPages}</span>
+            </div>
+          </div>`;
+      }
+      return html;
+    }
+
+    function openPreview(html, title, waFn) {
+      $('previewTitle').textContent = title;
+      $('previewContainer').innerHTML = html;
+      $('printSheet').innerHTML = html;
+      const waBtn = $('previewWABtn');
+      if (waFn) { waBtn.classList.remove('hidden'); waBtn.onclick = waFn; }
+      else waBtn.classList.add('hidden');
+      $('previewModal').classList.remove('hidden');
+      $('previewModal').classList.add('flex');
+    }
+
+    function closePreview() {
+      $('previewModal').classList.add('hidden');
+      $('previewModal').classList.remove('flex');
+    }
+
+    function previewCurrentInvoice() {
+      const b = formToBill('tmp');
+      if (!b.party) { toast('Pehle Party Name enter karein.', 'error'); return; }
+      openPreview(buildInvoicePagesHTML(b), `Tax Invoice #${b.no}`, () => shareBillWA(b));
+    }
+
+    function previewBillById(id) {
+      const b = bills.find(x => x.id === id);
+      if (b) openPreview(buildInvoicePagesHTML(b), `Tax Invoice #${b.no}`, () => shareBillWA(b));
+    }
+
+    function previewLedgerPrint() {
+      const p = $('ledgerParty').value;
+      if (!p) { toast('Select a party first.', 'error'); return; }
+      openPreview(buildLedgerPagesHTML(p), `Party Ledger — ${p}`, () => shareLedgerWA());
+    }
+
+    function openCleanPrintTab() {
+      const html = $('printSheet').innerHTML;
+      const w = window.open('', '_blank');
+      if (!w) { toast('Popup blocked! Browser settings mein allow karein.', 'error'); return; }
+      const styles = [...document.querySelectorAll('style')].map(s => s.innerHTML).join('\n');
+      w.document.open();
+      w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Print Document</title><style>${styles} body{background:#fff!important;color:#000!important;} #printSheet{display:block!important;}</style></head><body><div id="printSheet">${html}</div><script>window.onload=function(){window.print();};<\/script></body></html>`);
+      w.document.close();
+    }
+
+    window.addEventListener('beforeprint', () => {
+      if (!$('printSheet').innerHTML.trim()) {
+        const activeLedger = !$('tab-ledger').classList.contains('hidden');
+        if (activeLedger && $('ledgerParty').value) {
+          $('printSheet').innerHTML = buildLedgerPagesHTML($('ledgerParty').value);
+        } else {
+          $('printSheet').innerHTML = buildInvoicePagesHTML(formToBill('tmp'));
+        }
+      }
+    });
+
+    /* =====================================================================
+       10. WHATSAPP 1-CLICK SUMMARY SHARE
+       ===================================================================== */
+    function shareBillWA(b) {
+      const s = getSet(), k = getBank();
+      const svcLines = (b.services || []).map((sv, i) => `${i + 1}. ${sv.title} (SAC ${sv.sac}): ${f3(sv.qty)} MT × ₹${f2(sv.rate)} = ${money(sv.amount)}`).join('\n');
+      const msg = [
+        `🚛 *TAX INVOICE (RCM) — ${s.name}*`,
+        `📋 Invoice No: *${b.no}* | Date: *${fmtDate(b.date)}*`,
+        `🏢 Party: *${b.party}*`,
+        b.doNo ? `📦 D.O. No: ${b.doNo}` : '',
+        b.route ? `🛣️ Route: ${b.route}` : '',
+        `──────────────────`,
+        svcLines,
+        `──────────────────`,
+        `🚚 Trips: *${b.trips.length}* | Total Net Wt: *${f3(b.net)} MT*`,
+        `💰 *GRAND TOTAL: ${money(b.grand)}*`,
+        `📌 Note: GST @ 5% payable under RCM by Consignee.`,
+        `🏦 Bank: ${k.bank} | A/C: ${k.acc} | IFSC: ${k.ifsc}`
+      ].filter(Boolean).join('\n');
+      window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+    }
+
+    function shareCurrentInvoiceWA() {
+      const b = formToBill('tmp');
+      if (!b.party) { toast('Party Name enter karein.', 'error'); return; }
+      shareBillWA(b);
+    }
+
+    function shareBillWAById(id) {
+      const b = bills.find(x => x.id === id);
+      if (b) shareBillWA(b);
+    }
+
+    function shareLedgerWA() {
+      const party = $('ledgerParty').value;
+      if (!party) { toast('Party select karein.', 'error'); return; }
+      const s = getSet(), k = getBank(), d = getLedgerData(party);
+      const recent = d.rows.slice(-4).map(r => `• ${fmtDate(r.date)} | ${r.type}: ${r.dr ? money(r.dr) : '+' + money(r.cr)}`).join('\n');
+      const msg = [
+        `📒 *PARTY LEDGER SUMMARY — ${s.name}*`,
+        `🏢 Party: *${party}*`,
+        `📅 Date: ${fmtDate(new Date().toISOString().slice(0, 10))}`,
+        `──────────────────`,
+        `🧾 Invoices: ${d.invCount}`,
+        `📤 Total Billed: ${money(d.billed)}`,
+        `✅ Total Received: ${money(d.received)}`,
+        `🔴 *Net Outstanding: ${money(d.bal)}*`,
+        recent ? `──────────────────\nRecent Entries:\n${recent}` : '',
+        `──────────────────`,
+        `🏦 Bank: ${k.bank} | A/C: ${k.acc} | IFSC: ${k.ifsc}`
+      ].filter(Boolean).join('\n');
+      window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+    }
+
+    /* =====================================================================
+       11. SETTINGS, BACKUP & DEMO DATA
+       ===================================================================== */
+    function loadSettingsUI() {
+      const s = getSet(), k = getBank();
+      $('s_name').value = s.name || ''; $('s_tag').value = s.tag || ''; $('s_addr').value = s.addr || '';
+      $('s_mob').value = s.mob || ''; $('s_pan').value = s.pan || '';
+      $('b_holder').value = k.holder || ''; $('b_bank').value = k.bank || ''; $('b_acc').value = k.acc || ''; $('b_ifsc').value = k.ifsc || '';
+      $('cloud_url').value = getCloudUrl();
+      $('tog_autopull').checked = isAutoPullEnabled();
+      $('tog_autopush').checked = isAutoPushEnabled();
+      const ls = localStorage.getItem(LS.LAST_SYNC);
+      $('lastSyncedLabel').textContent = ls ? ('Last synced: ' + ls) : 'Not synced yet';
+    }
+
+    function saveBusinessDetails() {
+      localStorage.setItem(LS.SET, JSON.stringify({
+        name: $('s_name').value.trim(), tag: $('s_tag').value.trim(),
+        addr: $('s_addr').value.trim(), mob: $('s_mob').value.trim(), pan: $('s_pan').value.trim().toUpperCase()
+      }));
+      $('headerFirmName').textContent = getSet().name;
+      if (isAutoPushEnabled() && getCloudUrl()) scheduleAutoPush();
+      toast('✅ Business details saved!', 'success');
+    }
+
+    function saveBankDetails() {
+      localStorage.setItem(LS.BANK, JSON.stringify({
+        holder: $('b_holder').value.trim(), bank: $('b_bank').value.trim(),
+        acc: $('b_acc').value.trim(), ifsc: $('b_ifsc').value.trim()
+      }));
+      if (isAutoPushEnabled() && getCloudUrl()) scheduleAutoPush();
+      toast('✅ Bank details saved!', 'success');
+    }
+
+    function saveCloudUrl() {
+      const u = $('cloud_url').value.trim();
+      localStorage.setItem(LS.CLOUD_URL, u);
+      if (u) {
+        setSyncPill('ready');
+        toast('✅ Cloud URL saved! Syncing now...', 'success');
+        pullAndMergeFromCloud({ silent: false, forceReplace: false, pushAfter: false });
+      } else {
+        setSyncPill('local');
+        toast('Cloud URL cleared (Local Only).', 'info');
+      }
+    }
+
+    function saveSyncToggles() {
+      localStorage.setItem(LS.AUTO_SYNC, $('tog_autopull').checked ? 'true' : 'false');
+      localStorage.setItem(LS.AUTO_PUSH, $('tog_autopush').checked ? 'true' : 'false');
+      toast('Sync preferences updated.', 'info');
+    }
+
+    function confirmForcePull() {
+      askConfirm('Force Replace from Cloud', 'Isse is phone ka local data Google Sheet ke data se replace ho jayega. Continue?', () => {
+        pullAndMergeFromCloud({ silent: false, forceReplace: true, pushAfter: false });
+      });
+    }
+
+    function copyAppsScript() {
+      const txt = $('appsScriptCode').textContent;
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      toast('📋 Apps Script code copied!', 'success');
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify({ bills, pays, set: getSet(), bank: getBank(), deleted }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'rohan-transport-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+      a.click();
+      toast('⬇️ Backup downloaded!', 'success');
+    }
+
+    function importBackup(inp) {
+      const f = inp.files[0];
+      if (!f) return;
+      const rd = new FileReader();
+      rd.onload = e => {
+        try {
+          const d = parseCloudPayload(JSON.parse(e.target.result));
+          bills = d.bills; pays = d.pays;
+          if (d.set) localStorage.setItem(LS.SET, JSON.stringify(d.set));
+          if (d.bank) localStorage.setItem(LS.BANK, JSON.stringify(d.bank));
+          persistLocal(true);
+          refreshNonFormViews();
+          resetInvoiceForm();
+          toast('✅ Backup restored!', 'success');
+        } catch (err) { toast('Invalid backup file.', 'error'); }
+      };
+      rd.readAsText(f);
+      inp.value = '';
+    }
+
+    function confirmWipeAll() {
+      askConfirm('Delete ALL Local Data', 'Saare local invoices, payments aur settings delete ho jayenge. Continue?', () => {
+        Object.values(LS).forEach(k => localStorage.removeItem(k));
+        loadLocal();
+        resetInvoiceForm();
+        refreshNonFormViews();
+        setSyncPill('local');
+        toast('All local data cleared.', 'info');
+      });
+    }
+
+    function loadDemoInvoice() {
+      resetInvoiceForm();
+      $('inv_no').value = '53';
+      $('inv_dono').value = '1140020197';
+      $('inv_doqty').value = '4166.00';
+      $('inv_party').value = 'AVANEESH INNOVATIVES';
+      $('inv_paddr').value = 'Nagpur / Industrial Area, MH';
+      $('inv_pgstin').value = '27AAAAA0000A1Z5';
+      $('inv_route').value = 'Yekona Mine → Dalmiya (Wani)';
+      $('tripsBody').innerHTML = '';
+      [
+        { date: '16/10/2026', challan: '10185', truck: 'MH12ZE1876', mine: 25.060, net: 24.710 },
+        { date: '16/10/2026', challan: '10187', truck: 'MH40BL6144', mine: 25.030, net: 24.770 },
+        { date: '02/11/2026', challan: '10192', truck: 'MH40CD5724', mine: 25.050, net: 24.980 },
+        { date: '02/11/2026', challan: '10195', truck: 'MH34BZ9556', mine: 25.130, net: 25.220 }
+      ].forEach(t => addTripRow(t));
+      $('servicesWrap').innerHTML = '';
+      addServicePreset('9965');
+      addServicePreset('9987');
+      recalcAll();
+      toast('🧪 Demo invoice loaded!', 'info');
+    }
+
+    /* =====================================================================
+       12. INITIALIZATION & AUTO-PULL LIFECYCLE LISTENERS
+       ===================================================================== */
+    document.addEventListener('DOMContentLoaded', () => {
+      loadLocal();
+      resetInvoiceForm();
+      $('p_date').value = new Date().toISOString().slice(0, 10);
+      refreshNonFormViews();
+
+      // Initial Sync Pill State & Auto-Pull on App Open
+      if (getCloudUrl()) {
+        setSyncPill('ready');
+        if (isAutoPullEnabled()) {
+          pullAndMergeFromCloud({ silent: true, forceReplace: false, pushAfter: false });
+        }
+      } else {
+        setSyncPill('local');
+      }
+
+      // Auto-Pull on App Resume (Tab Switch, Window Focus, iOS Safari PWA Resume)
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') triggerResumePull();
+      });
+      window.addEventListener('focus', triggerResumePull);
+      window.addEventListener('pageshow', triggerResumePull);
+
+      // Periodic Silent Refresh every 60s when visible and not actively typing
+      setInterval(() => {
+        if (document.visibilityState !== 'visible') return;
+        const tag = document.activeElement?.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        if (getCloudUrl() && isAutoPullEnabled()) {
+          pullAndMergeFromCloud({ silent: true, forceReplace: false, pushAfter: false });
+        }
+      }, 60000);
+    });
+  </script>
+</body>
+</html>
